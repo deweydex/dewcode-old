@@ -1,0 +1,8 @@
+# The reading order of this series. See the note in the other order file.
+
+series: Simulation
+order:
+  - leaving-it-to-chance
+  - counting-darts
+  - a-model-that-corrects-itself
+  - when-a-queue-never-clears

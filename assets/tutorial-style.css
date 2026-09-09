@@ -1,0 +1,3174 @@
+/* dewlab tutorial house style.
+ *
+ * Navy/orange/Georgia, extending the existing teaching-materials identity
+ * (DECISIONS.md, "Palette and texture"). Everything a reader can retune from
+ * the texture panel is a custom property on :root, so the panel only ever
+ * writes variables and never touches rules.
+ *
+ * Prose stays borderless serif; exec cells get a subtle tint and border so the
+ * page structure is scannable without color-blocking the reading surface
+ * (DECISIONS.md, "Cell visual treatment").
+ */
+
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  /* Fixed brand hues. These are the identity, not reader preferences. */
+  --dl-navy: #1b2a4a;
+  --dl-orange: #d4692a;
+
+  /* Reader-tunable, written by the texture panel. */
+  --dl-font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --dl-font-size: 18px;
+  --dl-line-width: 34rem;
+  /* Darker than --dl-orange, and deliberately not the brand hue itself.
+   * The brand orange is 3.5:1 on this background, under the 4.5:1 that
+   * ordinary AA asks for at this text size, and links are most of the
+   * text on the contents page. This clears it at 4.74:1 while still
+   * reading as the same orange. The brand hue keeps its own value for
+   * everything that is not body-sized text. Dark theme sets its own,
+   * below: --dl-orange is 4.96:1 there and needs no darkening. */
+  --dl-link: #b8541a;
+
+  /* A cell type's colour, layered onto its label rather than standing in
+     for it — planning/CELL_IDENTITY.md §2/§8. Python/Text reference
+     --dl-orange/--dl-muted, so both already track the theme and the
+     texture panel's own choices for free. SQL/HTML/CSS/JavaScript needed
+     literal hues of their own instead — light-legible values here,
+     redefined for dark below the same way --dl-error-fg/--dl-pass-fg
+     already are, since a colour picked for the light cell background is
+     not automatically legible against the dark one. */
+  --dl-type-python: var(--dl-orange);
+  --dl-type-text: var(--dl-muted);
+  --dl-type-sql: #0d7a72;
+  --dl-type-html: #7c3aed;
+  --dl-type-css: #2563eb;
+  --dl-type-js: #b8228f;
+
+  /* Light palette. The dark block below redefines only these. */
+  --dl-bg: #fdfcfa;
+  --dl-fg: #1a1a1a;
+  --dl-muted: #5f6b7a;
+  --dl-rule: #e2ddd5;
+  --dl-heading: var(--dl-navy);
+  --dl-cell-bg: #f6f4f0;
+  --dl-cell-border: #ddd7cd;
+  --dl-output-bg: #fbfaf8;
+  --dl-error-fg: #9b2226;
+  --dl-error-bg: #fdf0ef;
+  --dl-pass-fg: #1f6b3f;
+  --dl-pass-bg: #edf7f0;
+  --dl-panel-bg: #ffffff;
+  --dl-shadow: rgba(27, 42, 74, 0.14);
+
+  --dl-mono: "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* The sticky chrome's height. Everything that has to sit clear of it — the
+     status line, the settings panel, an anchored jump — measures from here
+     rather than from its own guess. The runtime overwrites it with the real
+     measured height on load and on every resize, because it depends on how far
+     the neighbouring tutorials' titles wrap. This value is the sensible
+     starting point for the moment before that happens. */
+  --dl-chrome-h: 6rem;
+}
+
+:root[data-theme="dark"] {
+  --dl-link: var(--dl-orange);
+  --dl-bg: #14181f;
+  --dl-fg: #e6e3dd;
+  --dl-muted: #98a2b3;
+  --dl-rule: #2a3140;
+  --dl-heading: #b9c8e6;
+  --dl-cell-bg: #1b2129;
+  --dl-cell-border: #2f3743;
+  --dl-output-bg: #171c24;
+  --dl-error-fg: #f2999b;
+  --dl-error-bg: #2a1a1c;
+  --dl-pass-fg: #86d6a5;
+  --dl-pass-bg: #16261d;
+  --dl-panel-bg: #1b2129;
+  --dl-shadow: rgba(0, 0, 0, 0.5);
+  --dl-type-sql: #5eead4;
+  --dl-type-html: #c4b5fd;
+  --dl-type-css: #93c5fd;
+  --dl-type-js: #f0a8db;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --dl-link: var(--dl-orange);
+    --dl-bg: #14181f;
+    --dl-fg: #e6e3dd;
+    --dl-muted: #98a2b3;
+    --dl-rule: #2a3140;
+    --dl-heading: #b9c8e6;
+    --dl-cell-bg: #1b2129;
+    --dl-cell-border: #2f3743;
+    --dl-output-bg: #171c24;
+    --dl-error-fg: #f2999b;
+    --dl-error-bg: #2a1a1c;
+    --dl-pass-fg: #86d6a5;
+    --dl-pass-bg: #16261d;
+    --dl-panel-bg: #1b2129;
+    --dl-shadow: rgba(0, 0, 0, 0.5);
+    --dl-type-sql: #5eead4;
+    --dl-type-html: #c4b5fd;
+    --dl-type-css: #93c5fd;
+    --dl-type-js: #f0a8db;
+  }
+}
+
+/* Font choices offered by the texture panel. */
+:root[data-font="sans"] {
+  --dl-font-family: "Helvetica Neue", Inter, system-ui, -apple-system, sans-serif;
+}
+:root[data-font="mono"] {
+  --dl-font-family: var(--dl-mono);
+}
+/* Two accessible reading fonts (assets/vendor/accessible-fonts.css,
+ * DECISIONS_LOG.md 7.123, 7.127): Lexend (designed to reduce the visual
+ * complexity linked to reading difficulty) and OpenDyslexic. Real
+ * fallback fonts after each, not just the family name, for the one
+ * moment before the self-hosted @font-face has actually loaded. */
+:root[data-font="lexend"] {
+  --dl-font-family: "Lexend", "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-font="opendyslexic"] {
+  --dl-font-family: "OpenDyslexic", "Comic Sans MS", sans-serif;
+}
+
+/* High contrast: a toggle of its own, not a sixth font choice — it
+ * changes both the font and the colour palette together
+ * (DECISIONS_LOG.md 7.123), independent of whichever of the five fonts
+ * above (or light/dark theme) a reader separately picked, because
+ * neither of those questions is "can I tell this text from its
+ * background". Forces Lexend regardless of the Font row's own choice
+ * (DECISIONS_LOG.md 7.127), and near-maximum text/background contrast
+ * in whichever theme is active — --dl-muted is the one most rules here
+ * lean on for secondary text, and the value it takes elsewhere is
+ * nowhere near AAA contrast on purpose (it is meant to recede), so
+ * high contrast redefines it to nearly --dl-fg rather than leaving it
+ * at its normal value.
+ *
+ * The first version of this (DECISIONS_LOG.md 7.123) redefined only
+ * --dl-fg/--dl-bg/--dl-muted/--dl-rule, on the assumption that a
+ * reader's own body text was the whole of "can I read this" — found
+ * wrong by actually turning the toggle on and looking, not by auditing
+ * the variable list first (7.124). A heading, a link, a cell-type pill,
+ * a cell's own border, a pass/fail message: every one of those is its
+ * *own* variable, so the toggle changed nothing about any of them.
+ * Measured with WCAG's own contrast-ratio formula rather than eyeballed
+ * — --dl-link at 3.6:1 against white was failing the *ordinary* AA
+ * minimum (4.5:1) that applies with the toggle off, let alone the
+ * near-7:1 AAA this toggle exists to promise; --dl-cell-border was
+ * effectively invisible (1.4:1, against a 3:1 floor for a graphical
+ * boundary). Fixed by darkening (light theme) or lightening (dark) each
+ * colour along its own hue until it clears 7:1 against the background it
+ * actually sits on, not by replacing it with black or grey — a returning
+ * reader who has learned "teal is SQL, purple is HTML" keeps that under
+ * high contrast too, the same way the design already keeps it across
+ * light and dark theme. --dl-cell-border has no hue worth preserving
+ * (it is a boundary, not a signal), so it borrows --dl-rule outright
+ * rather than getting a colour of its own. */
+:root[data-contrast="high"] {
+  --dl-font-family: "Lexend", "Helvetica Neue", Arial, sans-serif;
+  --dl-fg: #000000;
+  --dl-bg: #ffffff;
+  --dl-muted: #1a1a1a;
+  --dl-rule: #000000;
+  --dl-link: #8c451c;
+  --dl-cell-border: var(--dl-rule);
+  --dl-type-python: #8c451c;
+  --dl-type-sql: #0b635c;
+  --dl-type-html: #691eea;
+  --dl-type-css: #134cca;
+  --dl-type-js: #9e1d7b;
+  --dl-pass-fg: #1a5b36;
+}
+:root[data-theme="dark"][data-contrast="high"] {
+  --dl-fg: #ffffff;
+  --dl-bg: #000000;
+  --dl-muted: #f2f2f2;
+  --dl-rule: #ffffff;
+  --dl-link: #db7e47;
+  --dl-cell-border: var(--dl-rule);
+  --dl-type-python: #db7e47;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-contrast="high"] {
+    --dl-fg: #ffffff;
+    --dl-bg: #000000;
+    --dl-muted: #f2f2f2;
+    --dl-rule: #ffffff;
+    --dl-link: #db7e47;
+    --dl-cell-border: var(--dl-rule);
+    --dl-type-python: #db7e47;
+  }
+}
+
+/* ------------------------------------------------------------ page frame */
+
+* { box-sizing: border-box; }
+
+/* An anchored jump has to clear the sticky masthead, or the heading it lands
+   on ends up hidden behind it.
+   The Texture "Size" slider's --dl-font-size belongs here, not on body:
+   nearly everything on the page — Settings, Help, buttons, cell chrome —
+   is sized in rem, which is relative to *this* element's font-size, not
+   body's. Setting it on body only ever changed the handful of things
+   that inherit a font-size directly rather than stating one in rem, which
+   is why the slider visibly resized reading prose but left every panel,
+   button, and control exactly the size it started at. A rem in a media
+   query is unaffected either way — the spec defines it there as always
+   relative to the root element's *initial* size, not this one, so moving
+   this doesn't shift any responsive breakpoint. */
+html {
+  scroll-padding-top: calc(var(--dl-chrome-h) + 1rem);
+  font-size: var(--dl-font-size);
+}
+
+body {
+  margin: 0;
+  background: var(--dl-bg);
+  color: var(--dl-fg);
+  font-family: var(--dl-font-family);
+  line-height: 1.62;
+  -webkit-text-size-adjust: 100%;
+}
+
+.dl-page {
+  max-width: var(--dl-line-width);
+  margin: 0 auto;
+  padding: 0 1.25rem 6rem;
+}
+
+/* Settings (docked right) and the reference/series nav (docked left —
+ * see .dl-reference/.dl-seriesnav further down) are fixed-position,
+ * full-height sidebars rather than part of the document flow, which is
+ * fine right up until an open one reaches far enough in to cover a
+ * reader's own text — a wide Texture "Width" setting, or simply an
+ * ordinary laptop screen, both make that reachable. data-dl-panel-left/
+ * -right (set by watchPanelOverlap() in tutorial-runtime.js, tracking
+ * each side independently since both panels can now be open at once —
+ * see initSettingsPanel()'s own comment) push .dl-page clear of
+ * whichever side(s) currently have a panel open, abandoning the
+ * ordinary `margin: 0 auto` centering above in favour of a fixed
+ * margin on the occupied side: centering would split the reclaimed
+ * width evenly, wasting half of it as a matching margin on the side
+ * with nothing to avoid. --dl-panel-left-w/--dl-panel-right-w are kept
+ * in sync with each panel's own *actual* rendered width by the same
+ * runtime function (a ResizeObserver, since a reader can drag either
+ * panel's resize handle wider or narrower at any time) — the 25rem
+ * fallback only matters for the one frame before that observer's first
+ * callback lands. Skipped below 34rem, where a panel is already a
+ * full-width bottom sheet rather than a docked sidebar. */
+@media (min-width: 34rem) {
+  html[data-dl-panel-left] .dl-page { margin-left: var(--dl-panel-left-w, 25rem); }
+  html[data-dl-panel-right] .dl-page { margin-right: var(--dl-panel-right-w, 25rem); }
+}
+
+/* Wide things — tables, plots, code — may exceed the reading measure. They
+ * scroll inside their own box; the page body never scrolls sideways. */
+.dl-page > * { min-width: 0; }
+
+/* --------------------------------------------------------------- masthead */
+
+/* The masthead and the chapter navigation follow the reader down the page, so
+   the way out — back to the contents, into Settings, or on to the next
+   tutorial — is always one tap away rather than a scroll to one end. They stick
+   as one group rather than two, which keeps a single height for the status
+   line, the settings panel and anchored jumps to measure against. That height
+   is written to --dl-chrome-h by the runtime, because it depends on how long
+   the neighbouring tutorials' titles are. */
+.dl-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--dl-bg);
+  border-bottom: 2px solid var(--dl-navy);
+  margin: 0 -1.25rem 1.5rem;
+  padding: 0 1.25rem 0.55rem;
+}
+
+.dl-masthead {
+  display: flex;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0 0.5rem;
+}
+
+.dl-wordmark {
+  flex: none;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--dl-heading);
+  text-decoration: none;
+  font-size: 1rem;
+}
+.dl-wordmark::after {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.35em;
+  border-radius: 50%;
+  background: var(--dl-orange);
+}
+
+.dl-crumbs {
+  color: var(--dl-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  /* On a narrow screen the module name is the first thing to go: the wordmark
+     and the way into the panel toggles both matter more than knowing which
+     course you are in while you are reading it. Grows to fill whatever
+     space the wordmark and the action row don't need, so it's the one
+     thing in the masthead that truncates rather than wraps or shrinks the
+     tap targets either side of it. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* One action row, right-aligned, holding every panel's toggle — the
+   Reference/Series/Settings order matches their docking order, left pair
+   then right, so a reader scanning left to right meets a toggle in the
+   same order its panel would appear. */
+.dl-masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+/* ------------------------------------------------------------ prose blocks */
+
+h1, h2, h3, h4 {
+  color: var(--dl-heading);
+  line-height: 1.25;
+  margin: 2.2rem 0 0.7rem;
+  font-weight: 600;
+}
+h1 { font-size: 1.9rem; margin-top: 0; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.12rem; }
+
+p, ul, ol, blockquote { margin: 0 0 1.15rem; }
+li { margin-bottom: 0.3rem; }
+
+a { color: var(--dl-link); text-underline-offset: 0.15em; }
+
+blockquote {
+  border-left: 3px solid var(--dl-orange);
+  padding-left: 1rem;
+  margin-left: 0;
+  color: var(--dl-muted);
+}
+
+hr { border: none; border-top: 1px solid var(--dl-rule); margin: 2.5rem 0; }
+
+/* Read-only illustrative code: an untagged fence. No cell, no Run button. */
+pre.dl-static {
+  background: var(--dl-cell-bg);
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+}
+pre.dl-static code, p code, li code {
+  font-family: var(--dl-mono);
+  font-size: 0.86em;
+}
+p code, li code {
+  background: var(--dl-cell-bg);
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+}
+
+/* ------------------------------------------------------------- exec cells */
+
+.dl-cell {
+  margin: 1.6rem 0 1.9rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 5px;
+  background: var(--dl-cell-bg);
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+
+/* Visibly not runnable yet, not only disabled — a cell's Run button is
+   already disabled while Pyodide boots, but that is easy to miss; dimming
+   every cell reads at a glance rather than on click. Same 0.45 the disabled
+   Run button itself already uses (see .dl-btn:disabled below). Set on
+   <html> by setBooting() (tutorial-runtime.js), not per cell, so it also
+   covers a custom cell a reader adds mid-boot. */
+[data-dl-booting] .dl-cell { opacity: 0.45; }
+
+/* A cell's editable content sits beside a collapse triangle — code and
+   text alike, ported from dewmini's own .dm-cell-body-row
+   (planning/CELL_IDENTITY.md §4, DECISIONS_LOG.md 7.110/7.112). The
+   triangle top-aligns with the first line beside it because both are
+   children of this same flex row, not because either was nudged into
+   place with a margin. Collapsing hides only the editable content
+   (.dl-cell-content) — the output and the bar underneath stay visible,
+   the same choice dewmini made: a reader wants the code out of the way,
+   not the result it produced. */
+.dl-cell-body-row { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem; }
+.dl-cell-body-row > .dl-cell-content { flex: 1; min-width: 0; }
+.dl-cell-collapse-col { flex: none; }
+.dl-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 2.4rem;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--dl-muted);
+  cursor: pointer;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+.dl-collapse-toggle:hover { color: var(--dl-orange); background: var(--dl-cell-bg); }
+/* One glyph, rotated rather than swapped between two — pointing down
+   while expanded (content is right there, below), rotating back to
+   pointing right, its own resting orientation, once collapsed. Matches
+   dewmini's own choice (DECISIONS_LOG.md 7.110): two different filled
+   triangles in the same small corner of a cell read as confusingly
+   similar once actually built. */
+.dl-collapse-caret { display: inline-block; transform: rotate(90deg); transition: transform 0.15s ease; }
+.dl-collapse-toggle-collapsed .dl-collapse-caret { transform: rotate(0deg); }
+
+/* Stands in for .dl-cell-content while collapsed — one line, the first
+   line of the cell's own code or text, click (or Enter) to expand.
+   --dl-panel-bg rather than --dl-cell-bg, the same surface .dl-editor
+   already uses, so it reads as a distinct panel against the cell's own
+   background instead of disappearing into it. */
+.dl-cell-collapsed-summary {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-muted);
+  font-family: var(--dl-mono);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.dl-cell-collapsed-summary:hover { color: var(--dl-orange); }
+.dl-cell-collapsed-summary[hidden] { display: none; }
+
+/* The header, above the code — identity only: the pill, an optional
+   name, Duplicate. Nothing about running a cell lives here (that's
+   .dl-cell-footbar, below the code) — matches dewmini's own
+   .dm-cell-head (planning/CELL_IDENTITY.md's parity pass), so a reader
+   moving between the two finds "which cell is this" in the same place
+   either way. */
+.dl-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--dl-cell-border);
+  font-family: var(--dl-mono);
+  font-size: 0.72rem;
+  color: var(--dl-muted);
+}
+.dl-cell-header-end { display: flex; align-items: center; gap: 0.35rem; }
+
+/* Run, Reset, the "Run above/below" menu, and the run-line — between the
+   code and its output, not after both, so Run sits right where a
+   reader's hand already is (matches dewmini's own .dm-cell-footbar). */
+.dl-cell-footbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+  border-top: 1px solid var(--dl-cell-border);
+  font-family: var(--dl-mono);
+  font-size: 0.72rem;
+  color: var(--dl-muted);
+}
+
+/* The identity pill — "Cell N" plus its type, coloured
+   (planning/CELL_IDENTITY.md §2, ported from dewmini's own .dm-cell-pill
+   in 7.111). No drag handle here: unlike a dewmini cell, an authored
+   cell's order is fixed at build time, so there's nothing to drag. */
+.dl-cell-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+}
+.dl-cell-pill-num { white-space: nowrap; }
+.dl-cell-pill-type {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: bold;
+}
+.dl-cell-pill-type[data-type="python"] { color: var(--dl-type-python); }
+
+/* An author's (or, in dewmini, a reader's own) name for a cell — the
+   word one person can point at when talking to another about it, beside
+   the pill rather than replacing it, since the number still says where
+   the cell sits. */
+.dl-cell-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14rem;
+  color: var(--dl-fg);
+  font-style: italic;
+}
+
+/* The run-line: order, duration, and staleness folded into one
+   (planning/CELL_IDENTITY.md §3, ported from dewmini's own
+   .dm-cell-runline in 7.111 — replaces the separate stats span and
+   "edited since" badge 7.105/7.109 first shipped here). Empty before a
+   cell has ever built its first line (buildCells() paints it
+   immediately, so this is only ever a flash before that) collapses to
+   nothing via :empty, same trick .dl-progress-summary uses. */
+.dl-cell-runline { margin-left: 0.5rem; }
+.dl-cell-runline:empty { display: none; }
+.dl-cell-runline.dl-cell-runline-notrun {
+  color: var(--dl-muted);
+  font-style: italic;
+}
+.dl-run-order { color: var(--dl-fg); }
+.dl-run-duration { color: var(--dl-muted); }
+/* "— edited since" — a fact worth noticing, not an error, so it borrows
+   the accent rather than reaching for the error red a few lines below. */
+.dl-run-flag { color: var(--dl-orange); }
+.dl-cell-runline.dl-cell-runline-queued {
+  color: var(--dl-muted);
+  font-style: italic;
+}
+/* Ticking live while a cell actually runs (startRunLineTicker() in
+   tutorial-runtime.js) — a plain setTimeout loop, not an aria-live
+   region: a number changing ten times a second would be noise, not
+   news, to a screen reader. The pulsing dot is the only part that's
+   pure animation, so it's the only part prefers-reduced-motion turns
+   off. */
+.dl-cell-runline.dl-cell-runline-active { color: var(--dl-orange); }
+.dl-cell-runline.dl-cell-runline-active::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dl-orange);
+  margin-right: 0.4em;
+  animation: dl-runline-pulse 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-cell-runline.dl-cell-runline-active::before { animation: none; }
+}
+@keyframes dl-runline-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.dl-cell-spacer { flex: 1; }
+
+/* The "Run above"/"Run below" menu (initCellRunMenu() in
+   tutorial-runtime.js, ported from dewmini's createRunMoreMenu()) — a
+   popover anchored to its own toggle button rather than two more
+   always-visible buttons crowding a bar that already has reset and Run. */
+.dl-cell-more { position: relative; display: inline-flex; }
+.dl-btn-more { font-family: var(--dl-mono); }
+.dl-cell-run-menu {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  padding: 0.25rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  background: var(--dl-panel-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.dl-cell-run-menu[hidden] { display: none; }
+.dl-cell-run-menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dl-fg);
+  font-family: var(--dl-font-family);
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+.dl-cell-run-menu-item:hover,
+.dl-cell-run-menu-item:focus-visible {
+  background: var(--dl-cell-bg);
+  color: var(--dl-orange);
+  outline: none;
+}
+
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: inherit;
+  font-family: var(--dl-mono);
+  font-size: 0.72rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 3px;
+  border: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  cursor: pointer;
+}
+.dl-btn:hover:not(:disabled) { border-color: var(--dl-orange); color: var(--dl-orange); }
+.dl-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* Every cell-chrome button carries both an icon and a label span
+ * (icon_button() in build.py, iconButtonHtml() in tutorial-runtime.js,
+ * iconButton() in compose/dewmini.js) so "icons only / text only / icons
+ * and text" — Settings' "Cell buttons" row, data-texture="buttons",
+ * wired by the same generic initTexture() every other Texture row
+ * already uses (planning/CELL_IDENTITY.md §9) — is one pair of rules
+ * here rather than a rewrite of every button's markup per mode. The
+ * default, with neither attribute value, is "both" — the small
+ * fixed-size badge buttons (hint, report, collapse, run-menu) are
+ * deliberately not built this way and so never affected by this setting;
+ * see icon_button()'s own docstring for why. */
+.dl-btn-icon { line-height: 1; }
+[data-button-labels="icons"] .dl-btn-label { display: none; }
+[data-button-labels="text"] .dl-btn-icon { display: none; }
+
+.dl-btn-run {
+  background: var(--dl-navy);
+  border-color: var(--dl-navy);
+  color: #fff;
+}
+.dl-btn-run:hover:not(:disabled) { background: var(--dl-orange); border-color: var(--dl-orange); color: #fff; }
+
+/* Run becomes Stop while a cell is running, wherever a genuine interrupt is
+ * possible (planning/CELL_CONTROLS.md §2) — the same button, so there is
+ * nothing new to find, just a different label and colour while it means
+ * something different. Reuses the error ink rather than a colour of its
+ * own: this is the one button on the page whose whole point is "something
+ * is happening that you might want to stop". */
+.dl-btn-run.dl-btn-stop {
+  background: var(--dl-error-fg);
+  border-color: var(--dl-error-fg);
+  color: #fff;
+}
+.dl-btn-run.dl-btn-stop:hover:not(:disabled) { opacity: 0.85; }
+
+/* Reset puts a cell back to its starter code and throws away whatever a
+ * reader typed — a materially different, and more dangerous, action than
+ * dewmini's own "clear output" button, which touches no code at all
+ * (planning/CELL_IDENTITY.md §1, the difference this whole pass exists to
+ * close). A resting red-ish outline, on a button that otherwise sits
+ * beside Run, is what keeps a reader's hand from finding this one by the
+ * same habit that finds Run. */
+.dl-btn-reset { border-color: var(--dl-error-fg); color: var(--dl-error-fg); }
+
+/* Author-written hint (CONTENT_AND_FILE_ARCHITECTURE.md, `hint:`). Static
+ * text only — this is not the live docstring-on-hover feature that
+ * DECISIONS.md defers past v1.
+ *
+ * Click-to-open, not hover: this used to be a hover popover positioned
+ * absolutely below the icon, which could float over the editor or output
+ * below it and gave a touch reader no way to open it at all. Now it is a
+ * plain block in normal flow, opened by a real click on the icon
+ * (initCellHints() in tutorial-runtime.js) — opening it grows the cell and
+ * pushes whatever follows the cell down the page, the same "push down, cover
+ * nothing" shape the prose-level <details class="dl-hint"> fold already
+ * has, rather than a floating card. */
+.dl-hint-icon {
+  width: 1.15rem; height: 1.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  color: var(--dl-muted);
+  font-family: var(--dl-mono);
+  font-size: 0.7rem;
+  line-height: 1.05rem;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
+}
+.dl-hint-icon[aria-expanded="true"] {
+  background: var(--dl-navy);
+  border-color: var(--dl-navy);
+  color: #fff;
+}
+.dl-hint-text {
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  font-family: var(--dl-font-family);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--dl-fg);
+  white-space: normal;
+}
+.dl-hint-text[hidden] { display: none; }
+
+/* A cell's own report toggle (DECISIONS_LOG.md Phase 8) — the same
+ * circular-icon, click-to-open-a-block-below shape as .dl-hint-icon right
+ * beside it, deliberately not a fifth always-visible text button: see the
+ * comment on render_cell() in build.py for why. Its revealed panel reuses
+ * the footer's own .dl-report-doors styling below, plus this cell-scoped
+ * variant for the padding/border a block sitting inside a cell needs
+ * (the footer has no cell border to sit against). */
+.dl-report-icon {
+  width: 1.15rem; height: 1.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  color: var(--dl-muted);
+  font-size: 0.68rem;
+  line-height: 1.05rem;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
+}
+.dl-report-icon[aria-expanded="true"] {
+  background: var(--dl-orange);
+  border-color: var(--dl-orange);
+  color: #fff;
+}
+.dl-cell-report-doors {
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  font-size: 0.82rem;
+}
+.dl-cell-report-doors[hidden] { display: none; }
+/* Two classes, not one, so this beats .dl-report-doors p's own margin
+ * regardless of which rule the cascade sees first in the file — the cell
+ * panel already gets its spacing from the padding above. */
+.dl-cell-report-doors.dl-report-doors p { margin: 0; }
+
+.dl-editor { background: var(--dl-panel-bg); }
+.dl-editor .cm-editor { font-size: 0.86rem; }
+.dl-editor .cm-editor.cm-focused { outline: none; }
+.dl-editor .cm-scroller { font-family: var(--dl-mono); line-height: 1.5; }
+.dl-editor .cm-content { padding: 0.5rem 0; }
+
+/* A hover docstring (vendor-src/codemirror-entry.js's pythonDocTooltip),
+ * inside CodeMirror's own tooltip positioning wrapper rather than nested
+ * under .dl-editor — the same popover language as .dl-hint-text, since both
+ * are "a little more explanation, out of the way until asked for". */
+.cm-tooltip .cm-dewlab-doc-tooltip {
+  max-width: min(28rem, 80vw);
+  padding: 0.5rem 0.7rem;
+  border-radius: 4px;
+  background: var(--dl-panel-bg);
+  border: 1px solid var(--dl-cell-border);
+  box-shadow: 0 4px 14px var(--dl-shadow);
+  font-family: var(--dl-font-family);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--dl-fg);
+  white-space: pre-wrap;
+}
+
+/* A reader's own cell (planning/PRACTICE.md §3, initCustomCellsSection()
+ * in tutorial-runtime.js) — same box as an authored .dl-cell, plus a
+ * left accent so it reads as "yours" at a glance rather than something
+ * the tutorial itself wrote. Reuses the orange accent .dl-restored
+ * already uses for "something about your own state," not a new colour. */
+.dl-cell-custom { border-left: 3px solid var(--dl-orange); }
+
+/* A custom cell holding notes instead of code (dl-cell-text) — no editor,
+ * no output, just a textarea that turns into rendered text on blur. Same
+ * click-to-edit/blur-to-render shape as compose/dewmini.js's own text
+ * cells (.dm-textarea/.dm-doc-render), ported here rather than reinvented. */
+
+/* Rendered, it reads like part of the page, not a code widget — its bar
+ * (the "your own note" label, view/duplicate/share/delete) and its
+ * collapse triangle stay invisible until a reader actually touches the
+ * cell (planning/CELL_IDENTITY.md §4, DECISIONS_LOG.md 7.115, ported
+ * from compose/dewmini-style.css's own .dm-cell-text rule).
+ * `opacity: 0; pointer-events: none`, never `display: none`, so the
+ * controls stay in the tab order — a keyboard user tabbing onto one
+ * reveals it via :focus-within the moment it receives focus, and only a
+ * mouse user needs to hover the cell first. A touch device has no hover
+ * to reveal anything with, so it gets the chrome on unconditionally. */
+.dl-cell-text .dl-cell-head,
+.dl-cell-text .dl-cell-collapse-col { transition: opacity 0.1s ease; }
+.dl-cell-text:not(:hover):not(:focus-within) .dl-cell-head,
+.dl-cell-text:not(:hover):not(:focus-within) .dl-cell-collapse-col {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: none) {
+  .dl-cell-text .dl-cell-head,
+  .dl-cell-text .dl-cell-collapse-col { opacity: 1; pointer-events: auto; }
+}
+
+.dl-doc-editor {
+  display: block;
+  width: 100%;
+  min-height: 3.4rem;
+  padding: 0.6rem 0.75rem;
+  border: none;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  font-family: var(--dl-font-family);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.dl-doc-editor:focus { outline: none; }
+.dl-doc-editor::placeholder { color: var(--dl-muted); }
+.dl-doc-editor[hidden] { display: none; }
+
+.dl-doc-render {
+  padding: 0.6rem 0.75rem;
+  cursor: text;
+  font-family: var(--dl-font-family);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.dl-doc-render:hover { background: var(--dl-cell-bg); }
+.dl-doc-render[hidden] { display: none; }
+.dl-doc-render h4, .dl-doc-render h5, .dl-doc-render h6 {
+  margin: 0.2rem 0 0.4rem;
+  color: var(--dl-heading);
+  font-size: 1.05em;
+}
+.dl-doc-render p { margin: 0 0 0.6rem; }
+.dl-doc-render p:last-child { margin-bottom: 0; }
+.dl-doc-render ul { margin: 0 0 0.6rem 1.1rem; padding: 0; }
+.dl-doc-render li { margin-bottom: 0.2rem; }
+.dl-doc-render code { font-family: var(--dl-mono); font-size: 0.85em; background: var(--dl-cell-bg); padding: 0.1em 0.35em; border-radius: 3px; }
+.dl-doc-render em { color: var(--dl-muted); }
+.dl-doc-empty { color: var(--dl-muted); font-style: italic; margin: 0; }
+
+/* The "Try something of your own" section: set off from the tutorial's
+ * own content with a top border, the same way a reader would expect a
+ * genuinely new part of the page to announce itself. */
+.dl-custom-cells {
+  margin-top: 2.5rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--dl-cell-border);
+}
+
+/* A tappable seam between cells — after every real cell and every custom
+ * cell, not only inside the trailing section — so a reader can try
+ * something right below whatever prompted the idea, without scrolling
+ * away from it first. Ported from compose/dewmini-style.css's own
+ * .dm-insert: a quiet line at rest that grows into "+ Code"/"+ Text"
+ * buttons on hover, and stays open (no hover to wait for) on a touch
+ * device. */
+.dl-insert {
+  position: relative;
+  height: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dl-insert-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--dl-rule);
+}
+.dl-insert-actions {
+  position: relative;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0 0.5rem;
+  background: var(--dl-bg);
+}
+.dl-insert:hover .dl-insert-line { background: var(--dl-orange); }
+
+.dl-insert-btn {
+  font-family: var(--dl-mono);
+  font-size: 0.68rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 999px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-muted);
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.12s ease;
+}
+.dl-insert:hover .dl-insert-btn,
+.dl-insert:focus-within .dl-insert-btn { opacity: 1; }
+.dl-insert-btn:hover { border-color: var(--dl-orange); color: var(--dl-orange); }
+
+@media (hover: none) {
+  .dl-insert { height: 2.4rem; }
+  .dl-insert-btn { opacity: 0.75; }
+}
+
+/* Signature help (vendor-src/codemirror-entry.js's pythonSignatureHelp),
+ * shown while typing a call rather than on hover — same popover shell as
+ * the doc tooltip above, code font since the content itself is code, and
+ * the argument under the cursor bolded by the caller rather than by CSS. */
+.cm-tooltip .cm-dewlab-signature-tooltip {
+  max-width: min(28rem, 80vw);
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  background: var(--dl-panel-bg);
+  border: 1px solid var(--dl-cell-border);
+  box-shadow: 0 4px 14px var(--dl-shadow);
+  font-family: var(--dl-mono);
+  font-size: 0.78rem;
+  color: var(--dl-fg);
+  white-space: nowrap;
+}
+.cm-dewlab-signature-tooltip strong { color: var(--dl-orange); }
+
+/* --------------------------------------------------------------- output */
+
+.dl-output {
+  border-top: 1px solid var(--dl-cell-border);
+  background: var(--dl-output-bg);
+  padding: 0.7rem 0.85rem;
+  font-family: var(--dl-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.dl-output:empty { display: none; }
+
+.dl-output pre { margin: 0 0 0.5rem; white-space: pre-wrap; word-break: break-word; }
+.dl-output pre:last-child { margin-bottom: 0; }
+
+.dl-stdout { color: var(--dl-fg); }
+.dl-repr { color: var(--dl-navy); }
+:root[data-theme="dark"] .dl-repr { color: var(--dl-heading); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dl-repr { color: var(--dl-heading); }
+}
+
+.dl-error {
+  color: var(--dl-error-fg);
+  background: var(--dl-error-bg);
+  border-left: 3px solid var(--dl-error-fg);
+  padding: 0.5rem 0.7rem;
+  border-radius: 0 3px 3px 0;
+}
+
+/* The plain-English note under a recognised failure (_ERROR_HINTS in
+   tutorial_tools.py). Deliberately not red: it is the calm half of the
+   pair, and colouring it like a second error would make one problem look
+   like two. Wraps, because it is prose with a code sample in it rather
+   than a traceback to be read line by line. */
+.dl-error-hint {
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--dl-muted);
+  border-radius: 0 3px 3px 0;
+  background: var(--dl-cell-bg);
+  color: var(--dl-fg);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dl-figure { margin: 0.4rem 0; }
+.dl-figure img { max-width: 100%; height: auto; display: block; border-radius: 3px; }
+
+/* DataFrame / show_table output. Scrolls inside its own box. */
+.dl-table-wrap { overflow-x: auto; margin: 0.2rem 0 0.6rem; }
+.dl-table-wrap table {
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-family: var(--dl-mono);
+}
+.dl-table-wrap th, .dl-table-wrap td {
+  border: 1px solid var(--dl-cell-border);
+  padding: 0.22rem 0.55rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.dl-table-wrap thead th { background: var(--dl-cell-bg); color: var(--dl-heading); font-weight: 600; }
+.dl-table-wrap tbody th { background: var(--dl-cell-bg); color: var(--dl-muted); font-weight: 400; }
+.dl-table-caption { color: var(--dl-muted); font-size: 0.76rem; margin-bottom: 0.25rem; }
+.dl-table-note { color: var(--dl-muted); font-size: 0.76rem; margin-top: 0.2rem; }
+
+/* check() verdicts. Formative feedback, deliberately not scored-looking. */
+.dl-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.45rem 0.7rem;
+  border-radius: 3px;
+  margin: 0.2rem 0 0.5rem;
+  font-family: var(--dl-font-family);
+  font-size: 0.88rem;
+}
+.dl-check-pass { background: var(--dl-pass-bg); color: var(--dl-pass-fg); }
+.dl-check-fail { background: var(--dl-error-bg); color: var(--dl-error-fg); }
+.dl-check-mark { font-family: var(--dl-mono); font-weight: 700; }
+.dl-check-detail { font-family: var(--dl-mono); font-size: 0.78rem; opacity: 0.85; }
+
+/* ------------------------------------------------------- widget controls */
+
+.dl-widget {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: baseline;
+  margin: 0.25rem 0 0.55rem;
+  font-family: var(--dl-font-family);
+  font-size: 0.9rem;
+}
+.dl-widget label { color: var(--dl-muted); }
+.dl-widget input[type="text"], .dl-widget select {
+  font: inherit;
+  font-family: var(--dl-mono);
+  font-size: 0.82rem;
+  padding: 0.22rem 0.45rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 3px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+}
+.dl-widget input[type="text"]:focus, .dl-widget select:focus {
+  outline: 2px solid var(--dl-orange);
+  outline-offset: -1px;
+}
+
+/* ---------------------------------------------------------- runtime status */
+
+/* Present to a screen reader, invisible on screen — the standard
+   clip-to-1px pattern, not `display: none` or `hidden`, either of which
+   would pull it out of the accessibility tree along with the page. */
+.dl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dl-status {
+  position: sticky;
+  /* Below the masthead rather than behind it: both stick, and this one is the
+     line that says whether Python is ready. */
+  top: var(--dl-chrome-h);
+  z-index: 10;
+  margin: 0 0 1.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-cell-bg);
+  color: var(--dl-muted);
+  font-family: var(--dl-mono);
+  font-size: 0.76rem;
+}
+
+/* Three dots next to "Starting Python…"/"Loading numpy, pandas,
+   matplotlib…" etc. — decorative only (aria-hidden), since the status
+   text itself is what a screen reader announces via #dl-status's own
+   aria-live. Hidden/shown by setBooting() in tutorial-runtime.js, not by
+   setStatus(), so rewriting the status text on every boot step doesn't
+   also restart this animation. */
+.dl-boot-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+.dl-boot-dots[hidden] { display: none; }
+.dl-boot-dots span {
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 50%;
+  background: var(--dl-orange);
+  animation: dl-boot-bounce 1s ease-in-out infinite;
+}
+.dl-boot-dots span:nth-child(2) { animation-delay: 0.15s; }
+.dl-boot-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes dl-boot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  40% { transform: translateY(-0.28rem); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-boot-dots span { animation: none; opacity: 0.85; }
+}
+
+/* Every tutorial's bibliography carries URLs, and a URL has no spaces to
+   break at, so on a narrow screen one long DOI pushes the whole page
+   sideways. break-word rather than anywhere: ordinary prose keeps wrapping
+   between words, and only a token that cannot fit on a line by itself is
+   broken. */
+#dl-body { overflow-wrap: break-word; }
+
+/* A failure message often carries a URL, and a URL has no spaces to break
+   at. Left to wrap normally it runs off the side of a phone and takes the
+   whole page with it — which is how a bad connection turns one problem into
+   two, exactly when a reader can least afford it. */
+.dl-status { overflow-wrap: anywhere; }
+
+.dl-status[hidden] { display: none; }
+.dl-status-error { color: var(--dl-error-fg); background: var(--dl-error-bg); border-color: var(--dl-error-fg); }
+
+/* --------------------------------------------------------- settings panel */
+
+/* The one control in the masthead, and the reason the masthead is worth
+   sticking: it is how a reader reaches their work, the download, and the
+   reading texture. Sized to be a comfortable tap target rather than the
+   smallest thing that could carry the word. */
+.dl-settings-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  font-family: var(--dl-mono);
+  font-size: 0.78rem;
+  background: none;
+  border: 1px solid var(--dl-navy);
+  border-radius: 4px;
+  color: var(--dl-heading);
+  padding: 0.38rem 0.7rem;
+  cursor: pointer;
+  min-height: 2rem;
+}
+.dl-settings-toggle:hover,
+.dl-settings-toggle:focus-visible {
+  border-color: var(--dl-orange);
+  color: var(--dl-orange);
+}
+.dl-settings-toggle[aria-expanded="true"] {
+  background: var(--dl-navy);
+  border-color: var(--dl-navy);
+  color: #fff;
+}
+
+/* Three bars drawn rather than typed, so the mark does not depend on a glyph
+   the reader's font may not carry. */
+.dl-settings-icon {
+  width: 0.85em;
+  height: 0.62em;
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  position: relative;
+}
+.dl-settings-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  border-top: 2px solid currentColor;
+}
+
+/* A docked sidebar, not a floating card: flush to the right edge, full
+   height from below the sticky masthead to the foot of the viewport, so
+   it reads as a permanent pane a reader can leave open and work beside —
+   the "typical offline IDE" shape — rather than a popover that happens to
+   be open right now. */
+.dl-settings {
+  position: fixed;
+  right: 0;
+  top: var(--dl-chrome-h);
+  bottom: 0;
+  z-index: 50;
+  width: min(21rem, 100vw);
+  min-width: 16rem;
+  max-width: min(40rem, 100vw);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* No native `resize: horizontal` here — see .dl-panel-resize-handle
+     below for why, and makeRightEdgeResizable() in tutorial-runtime.js
+     for what replaces it. */
+  padding: 1rem 1.1rem 1.1rem;
+  border-left: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  font-family: var(--dl-font-family);
+  font-size: 0.85rem;
+}
+.dl-settings[hidden] { display: none; }
+
+/* Native CSS `resize: horizontal` draws its handle at a box's own
+   bottom-right corner and grows the box away from that corner — right
+   for a left-docked panel (.dl-reference/.dl-seriesnav below still use
+   it: dragging right, into the page, is exactly how those grow), wrong
+   for a right-docked one flush to the viewport's own right edge: that
+   corner sits exactly on the edge of the browser window, with zero room
+   on a real screen to drag further right and actually grow it — found
+   by an actual drag-the-handle test, not assumed safe from the CSS
+   alone. makeRightEdgeResizable() (tutorial-runtime.js) replaces it
+   with a plain pointer-drag on this thin strip along the panel's own
+   left edge instead — the edge a right-docked sidebar's resize
+   affordance belongs on, the same one a real IDE's own side panel
+   uses. */
+.dl-panel-resize-handle {
+  position: absolute;
+  /* Flush inside the panel's own edge, not straddling it. A panel is a
+     scroll container (overflow-y: auto), which clips its absolutely
+     positioned children to the padding box — so a strip hung outside at
+     -3px loses half its width, and the half that survives ends exactly on
+     the boundary, where a pointer lands on the panel instead. Found by
+     hit-testing the midpoint, which returned the panel. */
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+/* A left-docked panel's strip belongs on its *right* edge — the edge away
+   from the one it is pinned to, which is the side it grows into. Both rails
+   then carry the same full-height affordance rather than one full-height
+   strip facing a small corner triangle nobody finds. */
+.dl-panel-resize-handle-right {
+  left: auto;
+  right: 0;
+}
+.dl-panel-resize-handle:hover,
+.dl-panel-resize-handle.dl-panel-resize-active {
+  background: var(--dl-orange);
+  opacity: 0.5;
+}
+
+.dl-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+.dl-settings h2 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dl-muted);
+  margin: 0;
+}
+.dl-settings-close {
+  font-size: 1.3rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--dl-muted);
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+.dl-settings-close:hover { color: var(--dl-orange); }
+
+/* Sections are separated by a rule rather than a box, so the panel reads as
+   one list of things you can do and not three stacked cards. */
+.dl-settings-section + .dl-settings-section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--dl-rule);
+}
+.dl-settings-section[hidden] { display: none; }
+.dl-settings h3 {
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--dl-heading);
+  margin: 0 0 0.55rem;
+}
+
+.dl-panel-note {
+  margin: 0 0 0.9rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--dl-muted);
+}
+
+/* The reference toggle (planning/REFERENCE_PANEL.md §6) — lives in
+   .dl-masthead-actions now, alongside Series and Settings, rather than a
+   fixed corner button of its own; the masthead already sticks, so being
+   an ordinary flex item there keeps it reachable without a second
+   positioning scheme. Closed by default and revealed only by
+   tutorial-runtime.js, when this page's manifest actually carries
+   something (an empty toggle that opens onto nothing is worse than no
+   toggle). */
+/* [hidden] first and separately: an unconditional `display: inline-flex`
+   below has the same specificity as the UA stylesheet's own
+   `[hidden] { display: none }` and would win the tie by loading later,
+   showing the button regardless of the attribute JS uses to hide it —
+   found by a real test (TestVisibility in tests/e2e/test_reference.py)
+   rather than by re-reading this rule and assuming it was fine. */
+.dl-reference-toggle[hidden] { display: none; }
+.dl-reference-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  font-family: var(--dl-mono);
+  font-size: 0.78rem;
+  background: none;
+  border: 1px solid var(--dl-navy);
+  border-radius: 4px;
+  color: var(--dl-heading);
+  padding: 0.38rem 0.7rem;
+  cursor: pointer;
+  min-height: 2rem;
+}
+.dl-reference-toggle:hover,
+.dl-reference-toggle:focus-visible {
+  border-color: var(--dl-orange);
+  color: var(--dl-orange);
+}
+.dl-reference-toggle[aria-expanded="true"] {
+  background: var(--dl-navy);
+  border-color: var(--dl-navy);
+  color: #fff;
+}
+/* A small card with a fold, drawn rather than typed for the same reason
+   .dl-settings-icon's bars are: it should not depend on a glyph the
+   reader's font may not carry. */
+.dl-reference-icon {
+  width: 0.75em;
+  height: 0.95em;
+  border: 2px solid currentColor;
+  border-radius: 1px;
+  position: relative;
+}
+.dl-reference-icon::after {
+  content: "";
+  position: absolute;
+  left: 0.12em;
+  right: 0.12em;
+  top: 0.32em;
+  border-top: 1px solid currentColor;
+}
+
+/* Docked to the left edge, the mirror of .dl-settings — a permanent
+   sidebar, full height, not a floating card. Still mutually exclusive
+   with the series nav panel at runtime (initReference() in
+   tutorial-runtime.js), since both dock to this same edge and would sit
+   on top of one another otherwise; Settings docks to the right and does
+   not conflict with this one. */
+.dl-reference {
+  position: fixed;
+  left: 0;
+  top: var(--dl-chrome-h);
+  bottom: 0;
+  z-index: 50;
+  width: min(22rem, 100vw);
+  min-width: 16rem;
+  max-width: min(40rem, 100vw);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* No native `resize: horizontal`, though it would work here — this box
+     is left-anchored, so growing width extends it rightward, away from the
+     edge already pinned. It draws a small corner triangle where
+     .dl-settings has a full-height strip, and one page should not have two
+     different ways to drag a panel wider, so both use
+     .dl-panel-resize-handle (DECISIONS_LOG.md 7.103). */
+  padding: 1rem 1.1rem 1.1rem;
+  border-right: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  font-family: var(--dl-font-family);
+  font-size: 0.85rem;
+}
+.dl-reference[hidden] { display: none; }
+.dl-reference-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.dl-glossary-controls {
+  position: sticky;
+  top: -1rem;
+  z-index: 2;
+  padding: 1rem 0 0.7rem;
+  margin: -1rem 0 0.8rem;
+  background: var(--dl-panel-bg);
+  border-bottom: 1px solid var(--dl-rule);
+}
+.dl-glossary-controls > label { display: block; margin-bottom: 0.3rem; color: var(--dl-muted); }
+.dl-glossary-filter-details { margin: 0.5rem 0; }
+.dl-glossary-filters { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+.dl-glossary-filters select { max-width: 100%; font: inherit; color: var(--dl-fg); background: var(--dl-cell-bg); border: 1px solid var(--dl-cell-border); }
+.dl-glossary-results-line { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; color: var(--dl-muted); font-size: 0.78rem; }
+.dl-glossary-results-line button { border: 0; background: none; color: var(--dl-orange); cursor: pointer; font: inherit; }
+.dl-reference h2 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dl-muted);
+  margin: 0;
+}
+.dl-reference-close {
+  font-size: 1.3rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--dl-muted);
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+.dl-reference-close:hover { color: var(--dl-orange); }
+
+.dl-reference-search-input {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.8rem;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--dl-fg);
+  background: var(--dl-cell-bg);
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 5px;
+}
+.dl-reference-search-input:focus { outline: none; border-color: var(--dl-orange); }
+.dl-reference-search-input[hidden] { display: none; }
+.dl-reference-empty { font-style: italic; }
+
+.dl-reference-group + .dl-reference-group {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--dl-rule);
+}
+.dl-reference-group h3 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dl-muted);
+  margin: 0 0 0.5rem;
+}
+.dl-reference-group dl { margin: 0; }
+.dl-reference-group dt {
+  font-weight: 700;
+  color: var(--dl-heading);
+  font-family: var(--dl-mono);
+  font-size: 0.82rem;
+}
+.dl-reference-group dd {
+  margin: 0.15rem 0 0.7rem;
+  line-height: 1.5;
+}
+.dl-reference-group dd code {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--dl-mono);
+  font-size: 0.78rem;
+  background: var(--dl-cell-bg);
+  border-radius: 3px;
+  padding: 0.2rem 0.4rem;
+}
+
+/* A pedagogical note (planning/SIDEBAR_CONTENT.md §3), inside the reference panel's "Notes" section — its own accent, distinct from both the
+   hint/answer folds (which sit inline in the body, not here) and the
+   glossary's dl/dt/dd list above it, so it reads as prose to look at
+   rather than a term to recall. */
+.dl-note {
+  border-left: 2px solid var(--dl-navy);
+  padding-left: 0.7rem;
+  line-height: 1.5;
+}
+.dl-note + .dl-note {
+  margin-top: 0.8rem;
+}
+.dl-note > :first-child { margin-top: 0; }
+.dl-note > :last-child { margin-bottom: 0; }
+
+/* The navigation panel's own toggle — same masthead action row as the
+   reference's, beside it rather than stacked below it now that both are
+   ordinary flex items instead of fixed-position corner buttons. */
+.dl-seriesnav-toggle[hidden] { display: none; }
+.dl-seriesnav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  font-family: var(--dl-mono);
+  font-size: 0.78rem;
+  background: none;
+  border: 1px solid var(--dl-navy);
+  border-radius: 4px;
+  color: var(--dl-heading);
+  padding: 0.38rem 0.7rem;
+  cursor: pointer;
+  min-height: 2rem;
+}
+.dl-seriesnav-toggle:hover,
+.dl-seriesnav-toggle:focus-visible {
+  border-color: var(--dl-orange);
+  color: var(--dl-orange);
+}
+.dl-seriesnav-toggle[aria-expanded="true"] {
+  background: var(--dl-navy);
+  border-color: var(--dl-navy);
+  color: #fff;
+}
+/* Three rungs, drawn rather than typed for the same reason the reference's own icon is — a small ladder reads as "steps in a sequence"
+   without depending on a glyph the reader's font may not carry. */
+.dl-seriesnav-icon {
+  width: 0.75em;
+  height: 0.85em;
+  position: relative;
+}
+.dl-seriesnav-icon::before,
+.dl-seriesnav-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px solid currentColor;
+}
+.dl-seriesnav-icon::before { top: 0; }
+.dl-seriesnav-icon::after { bottom: 0; }
+
+/* Docked the same edge the reference is — left — and mutually exclusive
+   with it at runtime (initSeriesNav() in tutorial-runtime.js), since two
+   panels docked to the same edge at once would sit on top of each other.
+   Settings docks right and does not conflict with this one. */
+.dl-seriesnav {
+  position: fixed;
+  left: 0;
+  top: var(--dl-chrome-h);
+  bottom: 0;
+  z-index: 50;
+  width: min(22rem, 100vw);
+  min-width: 16rem;
+  max-width: min(40rem, 100vw);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* See the note on the panel above: the drag strip, not the native grip. */
+  padding: 1rem 1.1rem 1.1rem;
+  border-right: 1px solid var(--dl-cell-border);
+  background: var(--dl-panel-bg);
+  font-family: var(--dl-font-family);
+  font-size: 0.85rem;
+}
+.dl-seriesnav[hidden] { display: none; }
+.dl-seriesnav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.dl-seriesnav h2 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dl-muted);
+  margin: 0;
+}
+.dl-seriesnav-close {
+  font-size: 1.3rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--dl-muted);
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+.dl-seriesnav-close:hover { color: var(--dl-orange); }
+
+.dl-seriesnav-series {
+  margin: 0;
+  padding-left: 1.4rem;
+  /* Every item's own number ("1. First Steps") is already baked into
+   * its text, not added by CSS — without this, the <ol>'s own default
+   * marker doubled up on top of it ("1. 1. First Steps"). */
+  list-style: none;
+}
+.dl-seriesnav-series li { margin: 0.35rem 0; }
+.dl-seriesnav-series a { text-decoration: none; }
+.dl-seriesnav-series a:hover { text-decoration: underline; }
+.dl-seriesnav-series .dl-seriesnav-current {
+  font-weight: 700;
+  color: var(--dl-heading);
+  list-style: "→ ";
+  margin-left: -0.3rem;
+}
+
+.dl-texture-row {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+.dl-texture-row > span { color: var(--dl-muted); font-size: 0.78rem; }
+/* The 4.6rem label column fits a one-word label ("Theme", "Size") on one
+ * line. A longer label ("Show progress on the tutorials list") wraps into
+ * a narrow ribbon instead, several lines tall, with most of the row's own
+ * width sitting empty next to a two-button toggle that needs none of it.
+ * This modifier drops to one column, so a long label reads as a normal
+ * line of text above its toggle rather than a cramped one beside it. */
+.dl-texture-row-wide { grid-template-columns: 1fr; }
+.dl-seg { display: flex; gap: 0.25rem; }
+.dl-seg button {
+  flex: 1;
+  font-family: var(--dl-mono);
+  font-size: 0.7rem;
+  padding: 0.35rem 0;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 3px;
+  background: none;
+  color: var(--dl-fg);
+  cursor: pointer;
+}
+.dl-seg button[aria-checked="true"] {
+  background: var(--dl-navy);
+  border-color: var(--dl-navy);
+  color: #fff;
+}
+.dl-settings input[type="range"] { width: 100%; accent-color: var(--dl-orange); }
+.dl-settings input[type="color"] {
+  width: 100%; height: 1.7rem; padding: 0;
+  border: 1px solid var(--dl-cell-border); border-radius: 3px; background: none; cursor: pointer;
+}
+.dl-texture-reset {
+  width: 100%;
+  margin-top: 0.35rem;
+  font-family: var(--dl-mono);
+  font-size: 0.7rem;
+  padding: 0.4rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 3px;
+  background: none;
+  color: var(--dl-muted);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------ navigation */
+
+/* Previous, contents, next — in that order, so the row reads the way the
+   series does. A grid rather than a flex row because the outer two links are
+   often missing (the first and last tutorial in a series) and the contents
+   link has to stay centred either way rather than sliding to whichever side
+   is empty. Titles are long; each link gets its own column and wraps inside
+   it instead of pushing the others off the screen. */
+.dl-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: "prev up next";
+  gap: 0.6rem 1rem;
+  align-items: start;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.dl-nav:empty { display: none; }
+.dl-nav-top { border-top: 1px solid var(--dl-rule); padding-top: 0.5rem; }
+.dl-chrome:has(.dl-nav-top:empty) { padding-bottom: 0.35rem; }
+.dl-nav-bottom { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--dl-rule); }
+.dl-nav a { text-decoration: none; }
+.dl-nav a:hover { text-decoration: underline; }
+
+.dl-nav-prev { grid-area: prev; justify-self: start; }
+.dl-nav-up { grid-area: up; justify-self: center; color: var(--dl-muted); white-space: nowrap; }
+.dl-nav-next { grid-area: next; justify-self: end; text-align: right; }
+
+/* Non-breaking, so the arrow never wraps onto a line of its own under a long
+   title — which is exactly what a phone-width column makes it do. */
+.dl-nav-prev::before { content: "←\00a0"; color: var(--dl-muted); }
+.dl-nav-next::after { content: "\00a0→"; color: var(--dl-muted); }
+
+/* Taking a tutorial, a series, or a module away with you — the single
+   tutorial's own offer sits in the settings panel rather than the
+   navigation row, since it's an occasional action, not part of moving
+   through the series; a series' or module's sits on the contents page,
+   under its own title. One shape for all three: a real button rather than
+   a plain link, so it doesn't read as just another item in the list above
+   or below it. The icon is .dl-download-icon, a shape rather than a font
+   glyph or an inline SVG — see download_link_html()'s own docstring for
+   why it's a plain aria-hidden span. */
+.dl-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  font-family: var(--dl-mono);
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+.dl-download:hover { border-color: var(--dl-orange); color: var(--dl-orange); }
+
+.dl-download-icon {
+  flex: none;
+  position: relative;
+  width: 0.8em;
+  height: 0.85em;
+  box-sizing: border-box;
+  border-bottom: 2px solid currentColor;
+}
+.dl-download-icon::before {
+  /* the stem */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 0.42em;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+.dl-download-icon::after {
+  /* the arrowhead, sitting just above the tray the border-bottom above draws */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.32em;
+  width: 0;
+  height: 0;
+  border-left: 0.24em solid transparent;
+  border-right: 0.24em solid transparent;
+  border-top: 0.26em solid currentColor;
+  transform: translateX(-50%);
+}
+
+/* ------------------------------------------------------- contents of a page
+
+   Closed by default and directly under the chrome. A reader arriving at a
+   tutorial should meet the tutorial, not a list of its parts — but on a page
+   with eight sections, getting back to one you half-remember is otherwise the
+   hard thing. */
+.dl-toc {
+  margin: 0 0 2rem;
+  border: 1px solid var(--dl-rule);
+  border-radius: 4px;
+  background: var(--dl-output-bg);
+  font-size: 0.9rem;
+}
+.dl-toc > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+  font-family: var(--dl-mono);
+  font-size: 0.78rem;
+  color: var(--dl-muted);
+  list-style: none;
+}
+/* The default triangle sits where it likes across browsers; this one is ours
+   and turns with the disclosure. */
+.dl-toc > summary::-webkit-details-marker { display: none; }
+.dl-toc > summary::before {
+  content: "▸";
+  display: inline-block;
+  transition: transform 0.12s ease;
+}
+.dl-toc[open] > summary::before { transform: rotate(90deg); }
+.dl-toc > summary:hover { color: var(--dl-orange); }
+/* Pushed to the far end rather than spaced apart, so the marker stays beside
+   the word it belongs to. */
+.dl-toc-count { margin-left: auto; color: var(--dl-muted); font-size: 0.72rem; }
+
+.dl-toc nav { padding: 0 0.9rem 0.7rem; }
+/* Indentation alone carries the nesting. Bullets in a list of links are two
+   marks doing one job. */
+.dl-toc ul { margin: 0; padding-left: 0; list-style: none; }
+.dl-toc ul ul { padding-left: 1rem; }
+.dl-toc li { margin: 0.25rem 0; }
+.dl-toc a { text-decoration: none; }
+.dl-toc a:hover { text-decoration: underline; }
+/* Sub-headings are secondary information and read as such. */
+.dl-toc ul ul { margin: 0.2rem 0; }
+.dl-toc ul ul a { color: var(--dl-muted); font-size: 0.95em; }
+
+/* ------------------------------------------------------------ minimal header
+
+   For a small screen, where the chrome sticking is worth more than what is
+   written in it. The masthead tightens, the module name goes, and the
+   neighbouring titles truncate to one line each rather than wrapping to three.
+   Nothing is removed: every link that was there is still there and still
+   reaches the same place. */
+:root[data-header="minimal"] .dl-masthead { padding: 0.35rem 0 0.3rem; }
+:root[data-header="minimal"] .dl-crumbs { display: none; }
+:root[data-header="minimal"] .dl-settings-toggle {
+  font-size: 0.72rem;
+  padding: 0.25rem 0.5rem;
+  min-height: 1.7rem;
+}
+:root[data-header="minimal"] .dl-chrome { padding-bottom: 0.35rem; }
+:root[data-header="minimal"] .dl-nav-top {
+  padding-top: 0.35rem;
+  font-size: 0.8rem;
+  gap: 0.4rem 0.7rem;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: "prev up next";
+}
+:root[data-header="minimal"] .dl-nav-top a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+:root[data-header="minimal"] .dl-toc { margin-bottom: 1.5rem; }
+
+/* ------------------------------------------------------- the contents page
+
+   What somebody sees first. One short paragraph saying what this is, then the
+   points answering the questions a student arrives with — what is a cell, can
+   I break it, where does my work go, how is the list below organised, where do
+   I start — and then the list they came for. The points are a list rather than
+   prose on purpose: they are independent answers, and a reader arriving with
+   one of those questions should not have to read the rest to find it. */
+.dl-intro { margin: 0 0 2.5rem; }
+.dl-intro p { margin: 0 0 0.9rem; }
+.dl-intro-points {
+  margin: 0 0 1.1rem;
+  padding-left: 1.1rem;
+  list-style: none;
+}
+.dl-intro-points li {
+  position: relative;
+  margin: 0 0 0.55rem;
+}
+/* A small marker rather than a bullet glyph: the contents list below uses
+   real numbers, and two competing bullet shapes on one page read as two
+   kinds of list when these are not one. */
+.dl-intro-points li::before {
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: 0.62em;
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 50%;
+  background: var(--dl-orange);
+}
+.dl-intro-points strong { font-weight: 600; }
+.dl-intro-tree {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--dl-rule);
+  color: var(--dl-muted);
+}
+
+/* dewmini, on the contents page: a small area of its own rather than a
+   line buried in the intro prose above, since "I just want to try
+   something, no tutorial attached" is common enough a reason to visit
+   to deserve its own stop. One card, sized by its own max-width so it
+   reads as a card rather than a full-width bar. */
+.dl-workspaces {
+  margin: 0 0 2.5rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--dl-rule);
+}
+.dl-workspaces h3 {
+  margin: 0 0 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.dl-workspace-card {
+  display: block;
+  max-width: 22rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  background: var(--dl-panel-bg);
+  color: inherit;
+  text-decoration: none;
+}
+.dl-workspace-card:hover { border-color: var(--dl-orange); }
+.dl-workspace-card:hover h3 { color: var(--dl-orange); }
+.dl-workspace-card h3 { margin: 0 0 0.4rem; font-size: 0.98rem; }
+.dl-workspace-card p { margin: 0; font-size: 0.86rem; color: var(--dl-muted); }
+
+/* ---------------------------------------------------------------- search
+ * assets/search.js's box, on the contents page and "Browse by topic".
+ * position: relative on the wrapper is what lets the results list
+ * (position: absolute) drop below the input without pushing the rest
+ * of the page down while it's open. */
+.dl-search { position: relative; margin: 0 0 2.5rem; }
+.dl-search-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dl-heading);
+  margin-bottom: 0.35rem;
+}
+.dl-search-input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--dl-fg);
+  background: var(--dl-cell-bg);
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+}
+.dl-search-input:focus { outline: none; border-color: var(--dl-orange); }
+.dl-search #dl-search-hint { margin: 0.35rem 0 0; font-size: 0.78rem; }
+
+.dl-search-results {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0.3rem 0 0;
+  padding: 0.3rem;
+  list-style: none;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--dl-panel-bg);
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  box-shadow: 0 8px 28px var(--dl-shadow);
+}
+.dl-search-results a {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.dl-search-results a:hover,
+.dl-search-results a:focus { background: var(--dl-cell-bg); }
+.dl-search-title { display: block; font-weight: 600; }
+.dl-search-subtitle { display: block; font-size: 0.78rem; color: var(--dl-muted); }
+.dl-search-match {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-family: var(--dl-mono);
+  color: var(--dl-orange);
+}
+.dl-search-empty { padding: 0.5rem 0.6rem; color: var(--dl-muted); font-size: 0.85rem; }
+
+/* ------------------------------------------------------------ knowledge map
+
+   The series as nodes and arrows on the contents page. A list says what order
+   to read in; this says how the parts relate — which tutorials a later one
+   leans on, and how long the course spends on each thing before moving.
+
+   A diagram is not prose and reads worse squeezed into a line length chosen for
+   reading, so it is the one thing on a dewlab page that is not bound by the
+   measure: centred on the column, up to 58rem wide, and scrolling inside its
+   own box when there is less room than that. The page still never scrolls
+   sideways — the 3rem inset leaves room for a scrollbar so that stays true. */
+.dl-map-figure {
+  margin: 0 0 2.5rem;
+  overflow-x: auto;
+  /* Half the container, then back by half of itself: centred whatever width it
+     ends up taking. */
+  width: min(58rem, calc(100vw - 3rem));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.dl-map { display: block; min-width: 30rem; width: 100%; height: auto; }
+
+.dl-map-lane {
+  font-family: var(--dl-mono);
+  font-size: 10px;
+  fill: var(--dl-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dl-map-node rect {
+  fill: var(--dl-cell-bg);
+  stroke: var(--dl-cell-border);
+  stroke-width: 1;
+  transition: fill 0.12s ease, stroke 0.12s ease;
+}
+.dl-map-node text {
+  font-family: var(--dl-font-family);
+  font-size: 12px;
+  fill: var(--dl-fg);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.dl-map-node:hover rect,
+.dl-map-node:focus-visible rect {
+  fill: var(--dl-navy);
+  stroke: var(--dl-navy);
+}
+.dl-map-node:hover text,
+.dl-map-node:focus-visible text { fill: #fff; }
+
+/* Reading order: solid, and the darker of the two, because it is the line a
+   student follows. */
+.dl-map-next {
+  fill: none;
+  stroke: var(--dl-muted);
+  stroke-width: 1.4;
+  marker-end: url(#dl-arrow);
+  color: var(--dl-muted);
+}
+/* Builds on: dashed and lighter, because it is a fact about the material
+   rather than an instruction to the reader. */
+.dl-map-back {
+  fill: none;
+  stroke: var(--dl-orange);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 3;
+  opacity: 0.65;
+  marker-end: url(#dl-arrow-back);
+  color: var(--dl-orange);
+}
+
+.dl-map-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--dl-muted);
+}
+
+/* The contents page. Numbered because a series has an order and the numbers
+   are part of the information, not decoration. */
+.dl-contents { margin: 0 0 2rem; padding-left: 1.6rem; }
+.dl-contents li { margin: 0.35rem 0; }
+.dl-contents a { text-decoration: none; }
+.dl-contents a:hover { text-decoration: underline; }
+/* The whole-series/whole-module download offer, right under its own title
+   rather than after the list under it — .dl-download is a button, not a
+   line of text, so it wants less trailing space before what follows than a
+   paragraph would. */
+.dl-series { margin: 0 0 1.1rem; }
+
+/* A student's own notes (planning/STUDENT_NOTES.md) — plain text, the same
+   font as the rest of the reading, not the mono cell font: this is prose a
+   reader writes, not code. */
+.dl-progress-notes-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--dl-heading);
+  margin-bottom: 0.3rem;
+}
+.dl-progress-notes {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.dl-progress-notes-hint { margin-top: 0.35rem; }
+
+/* Saving, exporting and starting again — the "Your work" section of the
+   settings panel. */
+.dl-progress-state { margin: 0 0 0.6rem; font-size: 0.9rem; }
+.dl-progress-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.dl-progress-actions .dl-btn { flex: 1 1 auto; min-height: 2rem; }
+.dl-progress-clear { color: var(--dl-error-fg); }
+
+/* planning/STUDENT_NOTES.md §4: a dot, not a banner — the export button
+   wants a second look, nothing more insistent than that. Same colour
+   .dl-status-error already uses for "something here wants your attention". */
+.dl-nudge { position: relative; }
+.dl-nudge::after {
+  content: "";
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--dl-error-fg);
+}
+
+/* The restore notice: visible, and deliberately not a blocker. */
+.dl-restored {
+  margin: 0 0 1.5rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--dl-orange);
+  background: var(--dl-cell-bg);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.dl-restored p { margin: 0 0 0.35rem; }
+.dl-restored p:last-child { margin-bottom: 0; }
+.dl-restored-dismiss {
+  margin-top: 0.5rem;
+  font: inherit;
+  font-size: 0.82rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--dl-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* KaTeX display math may be wider than the measure. */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+
+/* A maths span holds its own source TeX until KaTeX replaces it, and keeps
+   holding it if KaTeX never loads — so this has to read acceptably either way. */
+.dl-math { font-family: var(--dl-mono); font-size: 0.92em; }
+.dl-math .katex { font-family: KaTeX_Main, var(--dl-font-family); font-size: 1.09em; }
+.dl-math-display { display: block; margin: 1.4rem 0; text-align: center; }
+.dl-math-display .katex { font-size: 1.15em; }
+.dl-math-error { color: var(--dl-error-fg); background: var(--dl-error-bg); }
+
+
+/* ------------------------------------------------------------ small screens */
+
+/* A phone held in one hand, which is how a good deal of the reading will
+   actually happen. Three changes: each panel — Settings, the reference,
+   and the navigation panel — becomes a sheet across the foot of the
+   screen rather than a full-height docked sidebar (a sidebar down the
+   side of a phone screen would leave almost nothing to read); the
+   navigation puts previous and next on one line with the contents link
+   beneath them, so two long titles stop fighting for the same row; and
+   the module name in the masthead gives up its space to the action row's
+   three toggles. Sidebar open state is not restored on this width even
+   if it was saved on a wider screen (restoreSidebarState(),
+   tutorial-runtime.js) — a bottom sheet covering most of the screen is a
+   deliberate, momentary action here, not a permanent pane to leave open. */
+@media (max-width: 34rem) {
+  .dl-settings,
+  .dl-reference,
+  .dl-seriesnav {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    /* !important on width alone: makeRightEdgeResizable() (tutorial-
+       runtime.js) sets .dl-settings' own width as an inline style when a
+       reader drags it on a wider screen, and an inline style otherwise
+       beats any stylesheet rule regardless of media query — without
+       this, a panel resized on desktop and then viewed (or resized down
+       to) phone width would keep that desktop pixel width instead of
+       becoming a full-width sheet. */
+    width: auto !important;
+    max-width: none;
+    max-height: 78vh;
+    border: 1px solid var(--dl-cell-border);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 -4px 16px var(--dl-shadow);
+    padding-bottom: 1.4rem;
+    /* A full-width bottom sheet has no meaningful "width" to resize. */
+    resize: none;
+  }
+
+  /* The custom drag handle (.dl-panel-resize-handle, tutorial-style.css)
+     only makes sense on the docked desktop shape above; a bottom sheet
+     spans the full device width and has nothing to resize. */
+  .dl-panel-resize-handle { display: none; }
+
+  .dl-nav {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "prev next"
+      "up   up";
+    gap: 0.8rem 0.75rem;
+  }
+  .dl-nav-up { justify-self: center; }
+
+  .dl-crumbs { display: none; }
+  .dl-page { padding-left: 1rem; padding-right: 1rem; }
+  .dl-chrome { margin-inline: -1rem; padding-inline: 1rem; }
+
+  /* Three full-text toggles ("Reference", "Series", "Settings") plus the
+     wordmark don't fit one row at phone width even with the crumbs gone
+     above — icon-only from here down, same meaning conveyed by shape
+     alone (each icon is already distinct) and by the button's own
+     aria-label (shell.html) rather than its now-hidden visible text. */
+  .dl-masthead-actions { gap: 0.35rem; }
+  .dl-toggle-label { display: none; }
+  .dl-reference-toggle,
+  .dl-seriesnav-toggle,
+  .dl-settings-toggle {
+    padding: 0.38rem 0.55rem;
+  }
+
+  /* Minimal keeps the top row a single line even here, which is the whole
+     reason to choose it on a phone. The bottom navigation is not sticky and
+     has the room, so it keeps the two-row shape. */
+  :root[data-header="minimal"] .dl-nav-top {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: "prev up next";
+  }
+}
+
+
+/* -------------------------------------------------------------- topic tree
+
+   Its own page: every topic in both module descriptors, positioned left to
+   right by what has to come first and grouped top to bottom by subject. The
+   layout arrives as data from build.py; tree.js adds moving, zooming and
+   choosing.
+
+   Light and dark come free, because this page uses the same tokens and the
+   same settings panel as every other. */
+
+.dl-tree-intro { max-width: 34rem; }
+
+.dl-tree-main { min-width: 0; }
+.dl-tree-layout {
+  display: grid;
+  grid-template-columns: 1fr 20rem;
+  gap: 1.2rem;
+  align-items: start;
+  /* Out of the reading measure: a map of sixty-seven things needs the window. */
+  width: min(78rem, calc(100vw - 3rem));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+.dl-tree-frame {
+  position: relative;
+  overflow: hidden;
+  height: min(72vh, 44rem);
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  background: var(--dl-output-bg);
+  cursor: grab;
+  touch-action: none;
+}
+.dl-tree-frame.dl-tree-dragging { cursor: grabbing; }
+
+.dl-tree-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.dl-tree-edges { position: absolute; top: 0; left: 0; overflow: visible; }
+
+/* A stripe per tier. Alternating them is what makes the rows read as levels
+   rather than as one long list of boxes. */
+.dl-tree-band { fill: var(--dl-cell-bg); opacity: 0.45; }
+.dl-tree-band-label {
+  font-family: var(--dl-mono);
+  font-size: 11px;
+  fill: var(--dl-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+
+.dl-tree-edge {
+  fill: none;
+  stroke: var(--dl-cell-border);
+  stroke-width: 1.2;
+}
+/* Lit when a topic is chosen: what it needs, and what needs it. */
+.dl-tree-edge.is-lit { stroke: var(--dl-orange); stroke-width: 2; }
+
+.dl-tree-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  font-family: var(--dl-font-family);
+  font-size: 0.78rem;
+  line-height: 1.22;
+  text-align: center;
+  cursor: pointer;
+  /* Three lines fit; a fourth would spill over the border, so it is cut. */
+  overflow: hidden;
+}
+
+/* Subject as a coloured edge, since subject stopped being an axis when the tree
+   went vertical. An inset shadow rather than a left border, because the states
+   below all set `border-color` and would wipe a border out — a taught topic
+   would silently lose its subject, which is the kind of bug that only shows up
+   in a screenshot. Twelve hues around the wheel: distinguishable side by side,
+   and none of them load-bearing, since the panel gives the real answer. */
+.dl-tree-node { box-shadow: inset 4px 0 0 var(--dl-strand, transparent); }
+/* The same colour, named, in the panel — so the edge on a node is
+   readable rather than merely decorative. */
+.dl-tree-hue {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 2px;
+  margin-right: 0.4rem;
+  background: var(--dl-strand, transparent);
+}
+[data-strand="algebra"]      { --dl-strand: hsl(4 62% 55%); }
+[data-strand="algorithms"]   { --dl-strand: hsl(34 68% 50%); }
+[data-strand="calculus"]     { --dl-strand: hsl(64 52% 42%); }
+[data-strand="functions"]    { --dl-strand: hsl(94 46% 42%); }
+[data-strand="geometry"]     { --dl-strand: hsl(124 42% 42%); }
+[data-strand="logic"]        { --dl-strand: hsl(154 46% 40%); }
+[data-strand="number"]       { --dl-strand: hsl(184 52% 42%); }
+[data-strand="probability"]  { --dl-strand: hsl(214 60% 56%); }
+[data-strand="programming"]  { --dl-strand: hsl(244 52% 62%); }
+[data-strand="sets"]         { --dl-strand: hsl(274 46% 58%); }
+[data-strand="statistics"]   { --dl-strand: hsl(304 44% 56%); }
+[data-strand="trigonometry"] { --dl-strand: hsl(334 56% 56%); }
+
+.dl-tree-node[data-state="taught"] { border-color: var(--dl-navy); }
+.dl-tree-node[data-state="planned"] {
+  border-style: dashed;
+  color: var(--dl-muted);
+}
+.dl-tree-node[data-state="excluded"] { opacity: 0.5; }
+.dl-tree-node:hover { border-color: var(--dl-orange); }
+.dl-tree-node.is-related { border-color: var(--dl-orange); }
+.dl-tree-node.is-chosen {
+  background: var(--dl-navy);
+  border-color: var(--dl-navy);
+  color: #fff;
+}
+
+/* Above the tree, not on it. These used to float over the canvas, which meant
+   they covered whichever topics happened to sit under them and took the clicks
+   meant for those topics. */
+.dl-tree-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+.dl-tree-controls button {
+  min-width: 2rem;
+  min-height: 2rem;
+  font-family: var(--dl-mono);
+  font-size: 0.8rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  cursor: pointer;
+}
+.dl-tree-controls button:hover { border-color: var(--dl-orange); color: var(--dl-orange); }
+
+/* Under the frame rather than floating over it: at the bottom-left corner it
+   sat on top of whichever topics happened to be there. */
+.dl-tree-key {
+  margin: 0.5rem 0 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--dl-muted);
+}
+.dl-tree-swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  border: 1px solid var(--dl-navy);
+  background: var(--dl-panel-bg);
+}
+.dl-tree-swatch:not(:first-child) { margin-left: 0.7rem; }
+.dl-tree-swatch[data-state="planned"] { border-style: dashed; border-color: var(--dl-cell-border); }
+.dl-tree-swatch[data-state="excluded"] { opacity: 0.5; }
+
+.dl-tree-detail {
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  background: var(--dl-panel-bg);
+  padding: 1rem 1.1rem;
+  font-size: 0.9rem;
+  max-height: min(72vh, 44rem);
+  overflow-y: auto;
+}
+.dl-tree-detail h2 { margin: 0 0 0.15rem; font-size: 1.05rem; }
+.dl-tree-detail h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dl-muted);
+}
+.dl-tree-code { margin: 0 0 0.7rem; font-family: var(--dl-mono); font-size: 0.72rem; color: var(--dl-muted); }
+.dl-tree-plain { margin: 0; line-height: 1.55; }
+.dl-tree-hint { margin: 0; color: var(--dl-muted); line-height: 1.55; }
+.dl-tree-uses, .dl-tree-needs, .dl-tree-opens { margin: 0; padding-left: 1.1rem; }
+.dl-tree-uses li { margin-bottom: 0.45rem; line-height: 1.5; }
+.dl-tree-needs, .dl-tree-opens { list-style: none; padding-left: 0; }
+.dl-tree-jump {
+  background: none;
+  border: none;
+  padding: 0.1rem 0;
+  color: var(--dl-link);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.dl-tree-jump:hover { text-decoration: underline; }
+.dl-tree-goto { display: inline-block; margin-top: 0.9rem; font-size: 0.9rem; }
+.dl-tree-state { margin: 0.9rem 0 0; color: var(--dl-muted); line-height: 1.5; }
+
+/* On a narrow screen the panel goes underneath rather than beside, and the
+   frame gives up height to it. */
+@media (max-width: 52rem) {
+  .dl-tree-layout { grid-template-columns: 1fr; }
+  .dl-tree-frame { height: min(58vh, 30rem); }
+  .dl-tree-detail { max-height: none; }
+}
+
+/* ---------------------------------------------------------------- the editor
+   Not a student-facing page. It still uses the same shell and tokens, because
+   a tool that looks like the thing it edits is easier to trust. */
+
+.dl-editor-intro { max-width: var(--dl-line-width); line-height: 1.6; }
+
+.dl-editor-gate {
+  max-width: 34rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  padding: 1.2rem;
+  background: var(--dl-panel-bg);
+}
+.dl-editor-gate p { line-height: 1.55; margin: 0 0 0.8rem; }
+.dl-editor-warn { color: var(--dl-muted); font-size: 0.88rem; }
+.dl-editor-gate input {
+  width: 100%;
+  font-family: var(--dl-mono);
+  padding: 0.5rem;
+  margin-bottom: 0.8rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-output-bg);
+  color: var(--dl-fg);
+}
+
+.dl-editor-bar {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.dl-editor-bar button,
+.dl-editor-gate button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  cursor: pointer;
+}
+.dl-editor-bar button:disabled { opacity: 0.5; cursor: default; }
+
+.dl-editor-status { margin: 0 0 1rem; font-size: 0.88rem; }
+.dl-editor-status[data-kind="error"] { color: var(--dl-orange); }
+
+.dl-editor-series { margin-bottom: 2rem; }
+.dl-editor-where { font-family: var(--dl-mono); font-size: 0.72rem; color: var(--dl-muted); margin: 0 0 0.6rem; }
+
+.dl-editor-list { list-style: none; padding: 0; margin: 0; }
+.dl-editor-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  background: var(--dl-panel-bg);
+  cursor: grab;
+}
+.dl-editor-pos { font-family: var(--dl-mono); font-size: 0.75rem; color: var(--dl-muted); min-width: 1.5rem; }
+.dl-editor-open {
+  flex: 1;
+  text-align: left;
+  font: inherit;
+  background: none;
+  border: 0;
+  color: var(--dl-fg);
+  cursor: pointer;
+  padding: 0;
+}
+.dl-editor-open:hover { color: var(--dl-orange); }
+.dl-editor-moves button {
+  font: inherit;
+  background: none;
+  border: 0;
+  color: var(--dl-muted);
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+
+/* The gaps are where an insertion goes, so they are visible targets rather
+   than hover-only — a place you can put something is worth seeing. */
+.dl-editor-gap { padding: 0.15rem 0; }
+.dl-editor-gap button {
+  font: inherit;
+  font-size: 0.72rem;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  color: var(--dl-muted);
+  cursor: pointer;
+  padding: 0.1rem 0.4rem;
+}
+.dl-editor-gap button:hover { color: var(--dl-orange); background: var(--dl-cell-bg); }
+
+/* The tutorial link picker (assets/editor.js) — search-and-insert rather
+ * than typing a `tutorial:slug#anchor` href from memory. Sits between the
+ * frontmatter details and the prose editor it inserts into. */
+.dl-editor-linkpicker-toggle {
+  background: none; border: 1px solid var(--dl-cell-border); border-radius: 4px;
+  color: var(--dl-muted); font-size: 0.82rem; padding: 0.3rem 0.6rem;
+  cursor: pointer; margin: 0 0 0.5rem;
+}
+.dl-editor-linkpicker-toggle:hover { color: var(--dl-orange); border-color: var(--dl-orange); }
+.dl-editor-linkpicker {
+  border: 1px solid var(--dl-cell-border); border-radius: 4px;
+  padding: 0.6rem; margin: 0 0 0.8rem; background: var(--dl-cell-bg);
+}
+.dl-editor-linkpicker-search {
+  width: 100%; box-sizing: border-box; font-size: 0.85rem;
+  padding: 0.35rem 0.5rem; margin: 0 0 0.5rem;
+  border: 1px solid var(--dl-cell-border); border-radius: 4px;
+  background: var(--dl-panel-bg); color: inherit;
+}
+.dl-editor-linkpicker-empty { color: var(--dl-muted); font-size: 0.85rem; margin: 0; }
+.dl-editor-linkpicker-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem;
+  padding: 0.3rem 0; border-top: 1px solid var(--dl-cell-border);
+}
+.dl-editor-linkpicker-row:first-child { border-top: none; }
+.dl-editor-linkpicker-pick {
+  background: none; border: none; color: inherit; font-size: 0.86rem;
+  cursor: pointer; padding: 0; text-align: left;
+}
+.dl-editor-linkpicker-pick:hover { color: var(--dl-orange); }
+.dl-editor-linkpicker-where { font-family: var(--dl-mono); font-size: 0.72rem; color: var(--dl-muted); }
+.dl-editor-linkpicker-anchors { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.dl-editor-linkpicker-anchor {
+  background: none; border: 1px solid var(--dl-cell-border); border-radius: 3px;
+  color: var(--dl-muted); font-family: var(--dl-mono); font-size: 0.72rem;
+  padding: 0.05rem 0.35rem; cursor: pointer;
+}
+.dl-editor-linkpicker-anchor:hover { color: var(--dl-orange); border-color: var(--dl-orange); }
+
+/* The prose editor (assets/editor.js, vendor-src/milkdown-entry.js). Only
+ * Crepe's structural stylesheet is vendored, not its "classic" skin — that
+ * skin is a fixed light-mode colour scheme, and retexturing the same
+ * elements from --dl-* here is what makes this editor follow the reader's
+ * own theme like the rest of the site, dark mode included, rather than
+ * looking like a different application dropped into the page. */
+.dl-editor-body {
+  min-height: 20rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  background: var(--dl-output-bg);
+}
+/* Crepe's structural stylesheet (imported above) is written to be paired
+ * with one of its own skins, which is what actually defines every
+ * --crepe-color-*, --crepe-font-* and --crepe-shadow-* custom property it
+ * reads
+ * — main text colour, popover surfaces, hover/selected backgrounds, the
+ * virtual text cursor's own colour, all of it. None of Crepe's skins are
+ * loaded here (this file retextures from --dl-* instead, see the comment
+ * below), so every one of those custom properties was undefined: a
+ * property whose value is `var(--undefined-thing)` with no fallback is
+ * invalid at computed-value time, which resolves it to that property's
+ * *initial* value rather than anything Crepe intended. Two of those
+ * silently produced real, live bugs rather than merely wrong colours: the
+ * slash menu's `background: var(--crepe-color-surface)` came out fully
+ * transparent (background's initial value) and sat unreadable over
+ * whatever text was behind it, and the virtual cursor package Crepe wires
+ * up for a consistent caret (`prosemirror-virtual-cursor`, cursor.css)
+ * draws its own fake caret in `border-color:
+ * var(--prosemirror-virtual-cursor-color)`, which cursor.css itself
+ * redefines to `var(--crepe-color-outline)` — also undefined, so the
+ * replacement caret it draws to replace the native one it hides
+ * (`caret-color: transparent`, on purpose, is how that package works) came
+ * out invisible too, which is why no cursor appeared to type at all. Both
+ * found live, not read off the CSS — DECISIONS_LOG.md 7.63 has the fuller
+ * account, including how they were tracked down.
+ *
+ * Defining the properties themselves, once, here, is the fix: every
+ * downstream `var(--crepe-color-surface)` and the like across Crepe's own
+ * CSS (popovers, hover states, the code block's own surface, the table and
+ * image-block features, even ones this editor doesn't currently enable)
+ * resolves correctly from this one place, rather than this file chasing
+ * each broken consumer individually — the .milkdown-block-handle /
+ * .milkdown-slash-menu rule further down used to do exactly that chasing,
+ * for four classes, and still missed the cursor. Scoped to `.milkdown`
+ * (the element Crepe's own skins target) under `.dl-editor-body` so it
+ * cannot leak to a future `.milkdown` mount elsewhere on the site. */
+.dl-editor-body .milkdown {
+  --crepe-color-background: var(--dl-output-bg);
+  --crepe-color-on-background: var(--dl-fg);
+  --crepe-color-surface: var(--dl-panel-bg);
+  --crepe-color-surface-low: var(--dl-cell-bg);
+  --crepe-color-on-surface: var(--dl-fg);
+  --crepe-color-on-surface-variant: var(--dl-muted);
+  --crepe-color-outline: var(--dl-muted);
+  --crepe-color-primary: var(--dl-orange);
+  --crepe-color-secondary: var(--dl-cell-bg);
+  --crepe-color-on-secondary: var(--dl-fg);
+  --crepe-color-inverse: var(--dl-fg);
+  --crepe-color-on-inverse: var(--dl-bg);
+  --crepe-color-hover: var(--dl-cell-bg);
+  --crepe-color-selected: var(--dl-cell-bg);
+  --crepe-color-inline-area: var(--dl-cell-bg);
+  --crepe-color-inline-code: var(--dl-fg);
+  --crepe-color-diff-added-bg: var(--dl-pass-bg);
+  --crepe-color-diff-removed-bg: var(--dl-error-bg);
+  --crepe-font-title: var(--dl-font-family);
+  --crepe-font-default: var(--dl-font-family);
+  --crepe-font-code: var(--dl-mono);
+  --crepe-shadow-1: 0 4px 14px var(--dl-shadow);
+  --crepe-shadow-2: 0 8px 24px var(--dl-shadow);
+}
+.dl-editor-body .ProseMirror {
+  font-family: var(--dl-font-family);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--dl-fg);
+  outline: none;
+}
+.dl-editor-body .ProseMirror h1,
+.dl-editor-body .ProseMirror h2,
+.dl-editor-body .ProseMirror h3 { color: var(--dl-heading); }
+.dl-editor-body .ProseMirror a { color: var(--dl-link); }
+.dl-editor-body .ProseMirror blockquote {
+  margin: 0.6rem 0;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--dl-cell-border);
+  color: var(--dl-muted);
+}
+.dl-editor-body .ProseMirror code {
+  font-family: var(--dl-mono);
+  background: var(--dl-cell-bg);
+  border-radius: 3px;
+  padding: 0.05rem 0.3rem;
+}
+/* Placeholder text on an empty block — Crepe's own "type '/' for commands"
+ * hint — reads as muted rather than as real content already typed. */
+.dl-editor-body .ProseMirror .placeholder,
+.dl-editor-body .ProseMirror [data-placeholder]::before { color: var(--dl-muted); opacity: 0.75; }
+
+/* A `python exec` fence, rendered as a live block with its own CodeMirror —
+ * the same visual family as a cell on the reading page (--dl-cell-bg /
+ * --dl-cell-border), so an author sees roughly what a student will. */
+.dl-editor-body .milkdown-code-block {
+  margin: 0.7rem 0;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 6px;
+  background: var(--dl-cell-bg);
+  overflow: hidden;
+}
+.dl-editor-body .milkdown-code-block .tools {
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--dl-cell-border);
+  color: var(--dl-muted);
+  font-size: 0.78rem;
+}
+.dl-editor-body .milkdown-code-block .cm-editor { background: transparent; font-size: 0.86rem; }
+.dl-editor-body .milkdown-code-block .cm-editor.cm-focused { outline: none; }
+.dl-editor-body .milkdown-code-block .cm-scroller { font-family: var(--dl-mono); line-height: 1.5; }
+.dl-editor-body .milkdown-code-block .cm-content { padding: 0.5rem 0.6rem; }
+.dl-editor-body .milkdown-code-block .cm-gutters { background: transparent; border: none; opacity: 0.6; }
+
+/* A list item's own block wrapper — Crepe gives every item a drag handle and
+ * marker, which is what the extra nesting here belongs to. */
+.dl-editor-body .ProseMirror ul, .dl-editor-body .ProseMirror ol { padding-left: 1.3rem; }
+.dl-editor-body .milkdown-list-item-block .label-wrapper { color: var(--dl-muted); }
+
+/* Block handle, slash menu, and the link/latex edit popovers are the
+ * editor's own floating UI, positioned by Crepe and now correctly coloured
+ * by the --crepe-* variables defined above — a border is the one thing
+ * added here, since Crepe's own popovers rely on box-shadow alone for
+ * definition against the page behind them and this editor wants a crisper
+ * edge than that gives on a plain-coloured background. */
+.dl-editor-body .milkdown-block-handle,
+.dl-editor-body .milkdown-slash-menu,
+.dl-editor-body .milkdown-link-edit,
+.dl-editor-body .milkdown-link-preview,
+.dl-editor-body .milkdown-latex-inline-edit {
+  border: 1px solid var(--dl-cell-border);
+}
+.dl-editor-body .milkdown-slash-menu .operation-item:hover,
+.dl-editor-body .milkdown-slash-menu .operation-item.selected {
+  color: var(--dl-orange);
+}
+.dl-editor-meta pre { font-size: 0.75rem; overflow-x: auto; }
+
+.dl-editor-report { margin-top: 0.8rem; font-size: 0.85rem; }
+.dl-editor-report p { margin: 0 0 0.4rem; line-height: 1.5; }
+.dl-editor-danger {
+  border-left: 3px solid var(--dl-orange);
+  padding-left: 0.7rem;
+  font-weight: 600;
+}
+.dl-editor-error { color: var(--dl-orange); }
+.dl-editor-structure { color: var(--dl-muted); }
+
+/* The colour key. A details element because it is a reference, not a caption:
+   wanted once, then in the way. */
+.dl-tree-strands { margin: 0.4rem 0 1rem; font-size: 0.85rem; }
+.dl-tree-strands summary { cursor: pointer; color: var(--dl-muted); }
+.dl-tree-strands-note { max-width: var(--dl-line-width); line-height: 1.55; margin: 0.5rem 0; }
+.dl-tree-key-list { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0; }
+.dl-tree-key-strand { display: inline-flex; align-items: center; }
+.dl-tree-swatch[data-state="groundwork"] { border-style: dotted; border-color: var(--dl-muted); }
+
+/* ------------------------------------------------------------- the archive
+   A retired tutorial still runs and still holds whatever a student saved in
+   it. What it must not do is let somebody read it for a fortnight without
+   noticing it is not on the course, so the notice sits above the tutorial
+   itself and cannot be dismissed. */
+.dl-archived {
+  max-width: var(--dl-line-width);
+  margin: 0 0 1.6rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--dl-orange);
+  border-left-width: 4px;
+  border-radius: 4px;
+  background: var(--dl-cell-bg);
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+
+.dl-archive-head { margin-top: 1.6rem; color: var(--dl-muted); }
+.dl-archive-note {
+  max-width: var(--dl-line-width);
+  margin: 0 0 0.6rem;
+  color: var(--dl-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+/* Unnumbered, unlike a series: these are not in an order any more. Quieter
+   than a live tutorial, but still underlined — muted colour alone made them
+   read as plain text, and a link nobody knows is a link is the same as no
+   link at all. */
+.dl-contents.dl-archive { list-style: none; padding-left: 0; }
+.dl-contents.dl-archive a { color: var(--dl-muted); text-decoration: underline; }
+.dl-contents.dl-archive a:hover { color: var(--dl-orange); }
+
+/* Mixed problem sets. Unnumbered like the archive, because they are not in an
+   order either — but at full strength, because unlike the archive they are
+   part of the course and nothing else on the site links to them. */
+.dl-mixed-head { margin-top: 1.6rem; }
+.dl-mixed-note {
+  max-width: var(--dl-line-width);
+  margin: 0 0 0.6rem;
+  color: var(--dl-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.dl-contents.dl-mixed { list-style: none; padding-left: 0; }
+.dl-contents.dl-mixed li::before { content: "· "; color: var(--dl-muted); }
+
+/* Status, in the editor's list. Four small buttons rather than a select,
+   because the current one should be readable without opening anything. */
+.dl-editor-status { display: inline-flex; gap: 0.15rem; }
+.dl-editor-status-option {
+  font-family: var(--dl-mono);
+  font-size: 0.62rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--dl-muted);
+  cursor: pointer;
+}
+.dl-editor-status-option:hover { border-color: var(--dl-cell-border); }
+.dl-editor-status-option[aria-pressed="true"] {
+  border-color: var(--dl-navy);
+  color: var(--dl-fg);
+  background: var(--dl-cell-bg);
+}
+/* Live is the ordinary state and needs no emphasis; the other three are
+   worth noticing from across the list. */
+.dl-editor-status-option[data-status="draft"][aria-pressed="true"],
+.dl-editor-status-option[data-status="beta"][aria-pressed="true"],
+.dl-editor-status-option[data-status="archived"][aria-pressed="true"] {
+  border-color: var(--dl-orange);
+  color: var(--dl-orange);
+}
+/* Off the reading order: present, and visibly not part of the sequence. */
+.dl-editor-off { border-style: dashed; }
+.dl-editor-off .dl-editor-open { color: var(--dl-muted); }
+
+/* Which release you are editing, and the one gesture that makes another one.
+   Set apart from the body below it because releasing is not an edit — it is
+   the decision that a student should be able to go back. */
+.dl-editor-release {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-cell-bg);
+}
+.dl-editor-version {
+  font-family: var(--dl-mono);
+  font-size: 0.72rem;
+  color: var(--dl-muted);
+}
+.dl-editor-release-btn {
+  font-family: var(--dl-mono);
+  font-size: 0.7rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--dl-orange);
+  border-radius: 3px;
+  background: none;
+  color: var(--dl-orange);
+  cursor: pointer;
+}
+.dl-editor-release-btn:hover {
+  background: var(--dl-orange);
+  color: #fff;
+}
+
+/* ------------------------------------------------------- version picker */
+/* Only ever present on a tutorial with more than one release; the runtime
+   builds nothing at all on the rest. It sits under the title rather than
+   inside it so a long title still wraps like a title, and so the marker keeps
+   its own hit area on a phone. */
+
+.dl-versions {
+  position: relative;
+  max-width: var(--dl-line-width);
+  margin: -0.6rem 0 1.6rem;
+}
+
+.dl-versions-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.4rem 0.15rem 0;
+  border: 0;
+  background: none;
+  color: var(--dl-muted);
+  font-family: var(--dl-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.dl-versions-toggle:hover { color: var(--dl-fg); }
+
+.dl-versions-caret {
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+}
+.dl-versions-toggle[aria-expanded="true"] .dl-versions-caret {
+  transform: rotate(180deg);
+}
+
+/* Beside the title it floats over the prose; in the settings panel it is just
+   a list, so the positioning is scoped to the one in the page. */
+#dl-versions .dl-versions-list {
+  position: absolute;
+  z-index: 5;
+  min-width: 17rem;
+  max-width: 100%;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--dl-cell-border);
+  border-radius: 4px;
+  background: var(--dl-bg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.dl-versions-list { list-style: none; margin: 0; padding: 0; }
+
+.dl-version {
+  padding: 0.45rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.dl-version + .dl-version { border-top: 1px solid var(--dl-cell-border); }
+.dl-version[data-current] { background: var(--dl-cell-bg); }
+
+.dl-version-name { font-weight: 600; }
+.dl-version-tag {
+  margin-left: 0.4rem;
+  font-family: var(--dl-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--dl-muted);
+}
+
+/* The count of answers that survive a move. Said plainly and in full rather
+   than shortened, because a number a reader has to decode is worse than no
+   number at all. */
+.dl-version-carry {
+  margin: 0.25rem 0 0;
+  color: var(--dl-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.dl-archived .dl-version-carry { margin-top: 0.5rem; font-size: 0.85rem; }
+
+/* ---------------------------------------------------- practice problems */
+/* A page of problems belongs to a tutorial rather than to the reading order,
+   so the link between the two carries the whole of that relationship and has
+   to say which direction it is going. */
+
+.dl-practice-link,
+.dl-practice-back {
+  max-width: var(--dl-line-width);
+  margin: 1.8rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--dl-cell-border);
+  border-left: 3px solid var(--dl-navy);
+  border-radius: 4px;
+  background: var(--dl-cell-bg);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.dl-practice-back { margin-top: 0; }
+
+/* The box now holds a paragraph per destination — its own practice page, then
+   any mixed set that names it. The paragraphs carry the spacing so the box does
+   not gain a blank line at each end. */
+.dl-practice-link > p { margin: 0; }
+.dl-practice-link > p + p { margin-top: 0.55rem; }
+.dl-practice-mixed { color: var(--dl-muted); }
+
+/* The answer, folded. Not hidden — a fold is the moment before looking made
+   physical, which is the part worth protecting. A key at the bottom of the
+   page is one scroll away, which is the same as being on it. */
+.dl-answer {
+  max-width: var(--dl-line-width);
+  margin: 0.5rem 0 1.6rem;
+  border-left: 2px solid var(--dl-cell-border);
+  padding-left: 0.8rem;
+}
+.dl-answer > summary {
+  cursor: pointer;
+  color: var(--dl-muted);
+  font-family: var(--dl-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  list-style: none;
+}
+.dl-answer > summary::-webkit-details-marker { display: none; }
+.dl-answer > summary::before { content: "▸ "; }
+.dl-answer[open] > summary::before { content: "▾ "; }
+.dl-answer > summary:hover { color: var(--dl-fg); }
+.dl-answer[open] { border-left-color: var(--dl-navy); }
+.dl-answer > :not(summary) { font-size: 0.95rem; }
+
+/* The steps, folded separately and before the answer. A stuck student needs a
+   route rather than the destination, and two folds opened in order is the
+   difference between being helped and being told. Warmer than the answer fold
+   so that opening it does not feel like giving up. */
+.dl-hint {
+  max-width: var(--dl-line-width);
+  margin: 0.5rem 0 0.6rem;
+  border-left: 2px solid var(--dl-orange);
+  padding-left: 0.8rem;
+}
+.dl-hint > summary {
+  cursor: pointer;
+  color: var(--dl-orange);
+  font-family: var(--dl-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  list-style: none;
+}
+.dl-hint > summary::-webkit-details-marker { display: none; }
+.dl-hint > summary::before { content: "▸ "; }
+.dl-hint[open] > summary::before { content: "▾ "; }
+.dl-hint > summary:hover { color: var(--dl-fg); }
+.dl-hint > :not(summary) { font-size: 0.95rem; }
+
+/* A staged hint (planning/CELL_HINTS.md): the same fold, written by the
+   author for one cell and kept hidden by build.py until the runtime decides
+   the reader has tried enough times. It arrives closed and in normal flow —
+   the page grows by one summary line, nothing is covered and nothing is
+   opened for the reader. The short fade is only so the arrival is
+   noticeable at all when the eye is on the cell above; it is dropped for a
+   reader who has asked their system for less motion. */
+.dl-hint-staged[hidden] { display: none; }
+.dl-hint-arrived { animation: dl-hint-arrive 0.5s ease-out; }
+@keyframes dl-hint-arrive {
+  from { opacity: 0; transform: translateY(-0.25rem); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-hint-arrived { animation: none; }
+}
+
+/* The marker a cell's bar shows while a staged hint below it is waiting to
+   be opened — the same colour as the fold it points at, and gone the moment
+   the fold is opened. A dot, not a count: how many tries it took is not the
+   a useful signal of understanding. Keep it out of the learner’s progress display. */
+.dl-hint-marker {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--dl-orange);
+  margin: 0 0.35rem;
+  align-self: center;
+}
+.dl-hint-marker[hidden] { display: none; }
+
+.dl-contents-practice {
+  margin-left: 0.5rem;
+  font-family: var(--dl-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--dl-muted);
+}
+.dl-contents-practice:hover { color: var(--dl-orange); }
+
+/* ------------------------------------------------------------------ footer */
+
+.dl-footer {
+  max-width: var(--dl-line-width);
+  margin: 2rem auto 0;
+  padding: 1.25rem 1.25rem 3rem;
+  font-size: 0.78rem;
+  color: var(--dl-muted);
+  text-align: center;
+}
+
+.dl-footer a { color: inherit; }
+.dl-footer a:hover { color: var(--dl-fg); }
+
+/* The "three doors" report disclosure (DECISIONS_LOG.md Phase 8). A plain
+ * <details> — clicking the summary reveals the list below it in normal
+ * flow, the same "push down, cover nothing" shape .dl-hint-text already
+ * uses, rather than a floating dropdown that could sit over the page
+ * below the footer or trap a touch reader who cannot hover to dismiss it. */
+.dl-report-doors summary { cursor: pointer; color: inherit; }
+.dl-report-doors summary:hover,
+.dl-report-doors[open] summary { color: var(--dl-fg); }
+.dl-report-doors p { margin: 0.6rem 0 0; }
+.dl-report-doors a { color: var(--dl-link); }
+.dl-report-doors a:hover { color: var(--dl-fg); }
+
+/* ------------------------------------------------------------------ print
+ *
+ * "Print — or save as PDF" in Settings calls window.print() — this is what a
+ * reader actually sees, ported from compose/dewmini-style.css's own print
+ * block. Chrome, panels, and the insert seams have no place on a printed
+ * page; the reading and its cells are the whole point, so they get real ink
+ * regardless of which theme was on screen. */
+
+@media print {
+  .dl-chrome, .dl-reference-toggle, .dl-seriesnav-toggle,
+  .dl-settings, .dl-reference, .dl-seriesnav, .dl-status, .dl-nav,
+  .dl-insert, .dl-hint-icon, .dl-report-icon, .dl-cell-report-doors,
+  .dl-cell-head .dl-btn, .dl-cell-footbar .dl-btn, .dl-report-doors {
+    display: none !important;
+  }
+  body, .dl-page { background: #fff !important; color: #111 !important; }
+  h1, h2, h3, h4, h5, h6 { color: #1b2a4a !important; }
+  .dl-cell { break-inside: avoid; border-color: #ddd !important; }
+  .dl-editor .cm-editor, .dl-output, .dl-doc-editor, .dl-doc-render:hover {
+    background: #f7f6f3 !important;
+    color: #111 !important;
+  }
+  .dl-doc-render { background: transparent !important; }
+  .dl-output { border: 1px solid #ddd; }
+  /* The cursor's last position has no meaning once nothing is interactive. */
+  .dl-editor .cm-activeLine, .dl-editor .cm-activeLineGutter, .dl-editor .cm-cursor {
+    background: transparent !important;
+    border: none !important;
+  }
+  a { color: #1b2a4a !important; text-decoration: underline; }
+}
+
+/* Highlight-to-look-up (initReferenceLookup() in tutorial-runtime.js).
+   A small button that appears under a selection, but only when the
+   reference actually knows the selected term — so most selections, a
+   reader copying a sentence included, never see it at all.
+
+   Fixed rather than absolute because it is positioned from the
+   selection's viewport rectangle; a scroll dismisses it rather than
+   dragging it along. z-index sits above the reading and below the
+   panels, which is the order it needs: it opens a panel and gets out
+   of the way. */
+.dl-lookup {
+  position: fixed;
+  z-index: 45;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--dl-panel-border, var(--dl-muted));
+  border-radius: 0.35rem;
+  background: var(--dl-panel-bg);
+  color: var(--dl-fg);
+  box-shadow: 0 2px 8px var(--dl-shadow);
+  cursor: pointer;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-lookup:hover,
+.dl-lookup:focus-visible {
+  color: var(--dl-orange);
+  border-color: var(--dl-orange);
+}
+
+/* Printing a page should not print a transient button, and a reader who
+   has turned motion or chrome down does not need it either. */
+@media print {
+  .dl-lookup { display: none !important; }
+}
+
+/* "Introduced in …" under a reference entry a reader inherited from an
+   earlier tutorial (renderReference() in tutorial-runtime.js, origin_of()
+   in build.py). Quiet: it is a way back for someone who wants one, not a
+   thing to read past on every entry. */
+.dl-term-origin {
+  margin: 0.35rem 0 0;
+  font-size: 0.85em;
+  color: var(--dl-muted);
+}
+
+/* The homepage gives learners a choice before showing a whole course list.
+   Native details keep that choice usable with a keyboard and without scripts. */
+.dl-welcome { margin: 1.5rem 0 2.5rem; }
+.dl-home-eyebrow { font-size: 1rem; letter-spacing: .05em; }
+.dl-welcome h1 { max-width: 18ch; line-height: 1.12; font-size: clamp(2rem, 5vw, 3.2rem); }
+.dl-home-actions { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; margin-top: 1.5rem; }
+.dl-home-start { display: inline-block; padding: .65rem 1rem; border: 2px solid currentColor; border-radius: .3rem; font-weight: 600; }
+.dl-home-find { margin: 2rem 0; padding-block: 1rem; border-block: 1px solid var(--border, #888); }
+.dl-route { margin: 1rem 0; padding: 1.25rem; border: 1px solid var(--border, #888); border-radius: .35rem; }
+.dl-route h3 { margin-top: 0; }
+.dl-route h4 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+.dl-route-lessons > summary { cursor: pointer; padding: .6rem 0; font-weight: 600; }
+.dl-route-lessons > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.dl-route-purpose { margin-top: .25rem; }
+.dl-home-workspace, .dl-home-keeping { margin-top: 2.5rem; }
+@media (max-width: 480px) {
+  .dl-route { padding: 1rem; }
+  .dl-home-actions { align-items: flex-start; flex-direction: column; }
+}
+@media print { .dl-route-lessons > * { display: block; } }

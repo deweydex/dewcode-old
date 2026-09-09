@@ -1,0 +1,24 @@
+# These descriptions help us choose a question to investigate.
+# Lessons and links come from the series order files, so this is not another list to maintain.
+mit-pdp-maths-prog-integration:
+  description: "How can a program help us understand a mathematical idea? We can begin with a calculation, then explore patterns, data, equations, and shapes. Start here if Python is new to you."
+  series:
+    programming-foundations: "Let's build small programs that store values, make decisions, repeat steps, and find things."
+    data-chance-and-logic: "What can we learn from a collection of observations? Explore counting, chance, charts, sets, and logical choices."
+    algebra-and-functions: "How might we turn an equation into something we can calculate, draw, and explain?"
+    trigonometry-and-calculus: "What do coordinates tell us about circles, triangles, waves, and changing quantities?"
+    capstone-project: "Bring several methods together and develop a project with other people."
+    reflections-and-review: "Return to something you made and explore what your decisions reveal."
+computational-methods:
+  description: "What can we do when a problem is too large to work through by hand? Explore tables, matrices, generated text, simulations, and competing algorithms. A short Python introduction is available here too."
+  series:
+    python-fundamentals: "Try the page's tools, then ask questions of a small table."
+    matrices: "Build grids of numbers and explore how they transform pictures and solve equations."
+    text-generation: "What happens when we model which words follow other words?"
+    simulation: "Explore what repeated random experiments can tell us, and where an estimate has limits."
+    algorithms: "Compare ways of searching a structure or finding a solution."
+    problem-solving: "Investigate how we can check a program and improve a model."
+fundamentals-of-oop:
+  description: "How might we organise a program as it grows? Use accounts and polynomials to explore classes, tests, documentation, and interfaces. Links in each lesson help us revisit the Python it uses."
+  series:
+    programming-with-objects: "Keep data and the operations on it together, then investigate the designs this makes possible."

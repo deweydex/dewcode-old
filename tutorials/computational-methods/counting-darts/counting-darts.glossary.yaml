@@ -1,0 +1,58 @@
+entries:
+  - term: "Monte Carlo method"
+    kind: concept
+    definition: >
+      Answering a question by generating many random cases and counting how
+      many satisfy some condition, rather than by solving it. Named after the
+      casino, and used wherever a formula is unavailable or intractable.
+
+  - term: "Monte Carlo integration"
+    kind: concept
+    definition: >
+      Using that counting idea to measure an area or a volume. Throw points
+      at a region whose size you already know. The fraction landing inside
+      the part you want gives you its size.
+    example: "area = hits / n * area_of_the_region_you_threw_at"
+
+  - term: "estimate"
+    kind: concept
+    definition: >
+      A number produced by a method that is approximately, not exactly,
+      right. Unlike the answers earlier in this module, an estimate carries
+      an error you can describe but not remove.
+
+  - term: "1/sqrt(n) error"
+    kind: formula
+    definition: >
+      The rule for how a Monte Carlo estimate improves. The typical error
+      falls in proportion to one over the square root of the number of
+      samples. A hundred times the work buys one more correct decimal place.
+
+  - term: "x^2 + y^2 <= 1"
+    kind: formula
+    definition: >
+      The test for a point lying inside a circle of radius 1 centred on the
+      origin. It is Pythagoras again, used to ask whether a point belongs
+      rather than to find a distance.
+    example: "if x * x + y * y <= 1:"
+
+  - term: "running estimate"
+    kind: concept
+    definition: >
+      The answer recomputed after every new sample, and kept as a list. That
+      way the path it takes as it settles can be plotted, rather than only
+      its final value read.
+
+  - term: "accuracy"
+    kind: concept
+    definition: >
+      How close an estimate is to the true answer. A model can be
+      accurate on one run and less accurate on the next, since each run
+      of a Monte Carlo method uses different random numbers.
+
+  - term: "precision"
+    kind: concept
+    definition: >
+      How much of an estimate stays the same if the whole thing is run
+      again. A number can be precise without being accurate, accurate
+      without being precise, or neither.

@@ -1,0 +1,6 @@
+-r requirements-build.txt
+pytest>=8
+numpy
+pandas
+matplotlib
+latex2mathml
