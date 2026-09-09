@@ -1,9 +1,8 @@
 /* Builds assets/vendor/ from the pinned packages in package.json.
  *
- * The output is committed to the repo. That is deliberate: GitHub Actions runs
- * build.py and nothing else, and an author previewing a tutorial locally
- * shouldn't need a Node toolchain either. Re-run `npm run build` only when a
- * pin here changes.
+ * We commit the output so Python can build the site without also rebuilding
+ * JavaScript. Run `npm run build` after changing a package, an entry point,
+ * or tutorial-runtime.js. CI repeats the build to catch stale bundled code.
  */
 import { build } from "esbuild";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -27,11 +26,8 @@ await build({
   legalComments: "none",
 });
 
-/* KaTeX: the stylesheet every built page links, plus a bundle of the renderer
- * itself, which the runtime imports only on pages that contain maths.
- * Student-side rendering was settled as acceptable (DECISIONS_LOG 1.8), and doing it
- * here rather than from build.py keeps the property this whole directory exists
- * for: neither CI nor an author previewing locally needs Node. */
+/* KaTeX turns maths notation into readable equations in the browser.
+ * Bundle it here so the site builder can copy the ready-made files. */
 await build({
   entryPoints: [join(here, "katex-entry.js")],
   outfile: join(outDir, "katex.bundle.js"),

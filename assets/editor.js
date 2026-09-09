@@ -14,7 +14,7 @@ import { createProseEditor } from "./vendor/milkdown.bundle.js";
 
 const API = "https://api.github.com";
 const TOKEN_KEY = "dewlab:editor:token";
-const REPO = "deweydex/dewlab";
+const REPO = "deweydex/dewcode";
 
 /* ------------------------------------------------------------------ parsing
  *

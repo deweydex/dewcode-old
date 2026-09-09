@@ -6,7 +6,7 @@ trying to do, and what currently gets in their way?
 
 ## Set up and check a change
 
-Follow the [local setup](README.md#try-it-locally), then install the development
+Follow the [local build](README.md#build-the-site-locally), then install the development
 dependencies:
 
 ```sh
@@ -21,6 +21,11 @@ The tests exercise source validation and runtime behaviour. The site check
 follows local links, including tutorial anchors and downloads. Neither proves
 that a mathematical explanation is correct: run changed examples and check
 the working in their answers too.
+
+The workspace glossary test also uses Node (22 in CI) to feed the builder's
+catalogue into the real JavaScript reader. Without Node, pytest reports that
+test as skipped. It checks loading, search, filters, and lesson names without
+opening a browser; it does not check visual layout.
 
 For a content edit, open the rebuilt lesson and try the invitation as a learner
 would. For runtime changes, also try editing, running, resetting, moving to

@@ -1,6 +1,9 @@
 """Guard failures that would interrupt reading, running, or choosing a lesson."""
 from pathlib import Path
+import json
+import shutil
 import sqlite3
+import subprocess
 import pytest
 import build
 from dev.check_site import check_site
@@ -85,3 +88,20 @@ def test_package_typo_fails_before_a_learner_opens_the_page():
     source = (build.TUTORIALS / 'computational-methods/working-with-tables/working-with-tables.md').read_text()
     with pytest.raises(build.BuildError, match='packages must be a list'):
         build.split_frontmatter(source.replace('packages: [sqlite3]', 'packages: sqlite3'), build.ROOT / 'example.md')
+
+
+def test_object_lessons_are_reachable_under_computing(lessons):
+    facets = build.tutorial_facets(lessons)
+    assert 'computing' in facets[('fundamentals-of-oop', 'objects-and-classes')]['subjects']
+
+
+def test_workspace_reads_the_catalogue_the_builder_produces(lessons, tmp_path):
+    # Python writes the real data; JavaScript must turn it into searchable
+    # entries and readable lesson names. Neither half alone proves that works.
+    node = shutil.which('node')
+    if node is None:
+        pytest.skip('Node is needed for the workspace glossary regression test')
+    catalogue = tmp_path / 'reference-index.json'
+    catalogue.write_text(json.dumps(build.reference_catalogue(lessons)))
+    subprocess.run([node, str(build.ROOT / 'tests/check_reference_runtime.mjs'),
+                    str(catalogue)], check=True, capture_output=True, text=True)

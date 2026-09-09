@@ -205,10 +205,9 @@ class Cell:
     id: str
     hint: str | None
     code: str
-    # An author's own "the reader has got there" test — a Python expression
-    # evaluated in the page namespace after every run of this cell
-    # (planning/CELL_HINTS.md §3). Once it holds, no further staged hint
-    # appears for the cell. None when the cell has no such line.
+    # An optional expression checked against this cell's results. When it
+    # becomes true, stop offering further staged hints. It checks the code's
+    # result; it cannot tell us what the reader understands.
     expect: str | None = None
     # A short, optional label shown beside the cell's pill — planning/
     # CELL_IDENTITY.md's parity pass with dewmini, where a reader's own
@@ -2796,8 +2795,8 @@ def practice_link(tutorial: Tutorial, practice: Tutorial | None,
     return "".join(parts)
 
 
-_LICENCE_URL = "https://github.com/deweydex/dewlab/blob/main/LICENSE.md"
-_REPORT_REPO_URL = "https://github.com/deweydex/dewlab"
+_LICENCE_URL = "https://github.com/deweydex/dewcode/blob/main/LICENSE.md"
+_REPORT_REPO_URL = "https://github.com/deweydex/dewcode"
 FEEDBACK_CONFIG_FILE = "feedback.yaml"
 
 
@@ -3988,6 +3987,7 @@ OUTCOME_SUBJECTS = {
     "MIT": "maths",       # Maths for Information Technology, 5N18396
     "PDP": "computing",   # Programming and Design Principles, 5N2927
     "CMPS": "computing",  # Computational Methods and Problem Solving, 5N0554
+    "FOOP": "computing",  # Fundamentals of Object Oriented Programming, 5N0541
 }
 
 def tutorial_facets(
@@ -4098,9 +4098,9 @@ def write_about_page(shell: str) -> Path:
         "workspace with no tutorial attached. Open it when you just want to try "
         "something out.</p>"
         '<p>New here, or stuck on something? '
-        '<a href="https://github.com/deweydex/dewlab/blob/main/docs/FOR_STUDENTS.md">'
+            '<a href="https://github.com/deweydex/dewcode/blob/main/docs/FOR_STUDENTS.md">'
         "Using dewlab</a> walks through the reading page, and the "
-        '<a href="https://github.com/deweydex/dewlab/blob/main/docs/FAQ.md">FAQ</a> '
+            '<a href="https://github.com/deweydex/dewcode/blob/main/docs/FAQ.md">FAQ</a> '
         "answers the questions people ask most.</p>"
         "<h2>Your work</h2>"
         "<p>A tutorial saves your edits in this browser as you go, along with "
@@ -4118,8 +4118,8 @@ def write_about_page(shell: str) -> Path:
         "foot of the page it is on. Without that, opening a GitHub issue "
         "works too. If you would rather fix it yourself, send a pull "
         "request and we will review it and merge it.</p>"
-        '<p><strong>Project repository:</strong> <a href="https://github.com/deweydex/dewlab">'
-        "github.com/deweydex/dewlab</a></p>"
+        '<p><strong>Project repository:</strong> <a href="https://github.com/deweydex/dewcode">'
+        "github.com/deweydex/dewcode</a></p>"
         '<p><strong>Contact:</strong> <a href="mailto:deweydex@jsaaron.com">'
         "deweydex@jsaaron.com</a></p>"
     )

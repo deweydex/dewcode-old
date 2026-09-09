@@ -22,9 +22,8 @@ repeat the first-run check in a fresh browser profile before release.
 
 ## Repository settings to settle
 
-Confirm the destination repository before using the existing GitHub links.
-The current code contains the earlier `deweydex/dewlab` address in the footer,
-About page, and authoring editor. Review those together if the destination changes.
+The current repository is `deweydex/dewcode`. Review the footer, About page,
+and authoring editor together if the destination changes.
 Confirm reuse terms separately; this checkout did not include a licence file.
 The writing samples may contain personal classroom references and third-party
 illustrations, so decide which belong in a public source repository before

@@ -14,8 +14,8 @@ entries:
   - term: tangent line
     kind: concept
     definition: >
-      The straight line that touches a curve at one point and matches its
-      steepness there. Its slope is the derivative at that point.
+      The line through a point on a curve that matches its local slope,
+      where the derivative exists. It may cross the curve or meet it again.
   - term: derivative is a function
     kind: concept
     definition: >
@@ -44,10 +44,9 @@ entries:
       leaving the inside alone, then multiply by the derivative of the
       inside. Rates stack. If u changes three times as fast as x, and y
       twice as fast as u, then y changes six times as fast as x.
-  - term: turning point is where the derivative is zero
+  - term: stationary point
     kind: concept
     definition: >
-      A curve is momentarily flat at its turning points, so its slope —
-      the derivative — is zero exactly there. Confirms the vertex found
-      by completing the square in Parabolas by a completely different
-      method.
+      A point where the derivative is zero. It may be a turning point,
+      but we need to check whether the curve changes direction. The curve
+      x^3 has a stationary point at zero and keeps increasing through it.

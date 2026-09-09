@@ -63,7 +63,7 @@ editor and GitHub.
 ## 4. Authentication
 
 The editor signs in to GitHub with a fine-grained personal access token,
-scoped to `contents: write` on `deweydex/dewlab` alone.
+scoped to `contents: write` on `deweydex/dewcode` alone.
 
 - **Where the token lives**: in the browser's own `localStorage`. A
   "Forget token" control is always available, and the editor is never

@@ -13,9 +13,9 @@ version: 2026.09.04.1
 
 Which part of [Objects and Classes](tutorial:objects-and-classes) would you like to investigate further? Choose a question below, try an approach, and compare it with the worked answer when that would help. You can move between this page and the lesson as you need.
 
-Worked answers open below each question. Several of these ask you to predict an output before
-running anything. Resist checking first — being wrong and finding out why
-is worth more than being right by accident.
+Worked answers open below each question. Try predicting an output before
+running the code. If the result surprises you, compare it with your prediction:
+which step might explain the difference? Open an answer whenever it helps you continue.
 
 ## One Thing, Many Parts
 
@@ -183,16 +183,14 @@ abstraction?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Encapsulation is keeping an object's data behind its own methods, so
-nothing outside the class touches it directly. Abstraction is what a
-caller sees from outside: `account.withdraw(50)`, with no need to know
-there is a comparison and a `self.balance -` happening underneath.
+Encapsulation groups the balance with methods that work on it. Calling
+`withdraw` uses its balance check, but assigning `account.balance` directly
+still bypasses that check in this example.
 
-They usually arrive together. Hiding the data (encapsulation) is what makes
-it possible to show a caller only the method's name and effect
-(abstraction). They still answer different questions: encapsulation is
-about where the code lives, abstraction is about what a caller has to
-know.
+Abstraction lets us use `account.withdraw(50)` without following every line
+inside it. We need to know what the method accepts and what it does. The two
+ideas work together: one organises the data and operations; the other lets
+us reason about an operation without all its internal details.
 
 </details>
 

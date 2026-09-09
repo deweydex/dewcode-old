@@ -1,4 +1,4 @@
-> Historical record. This describes earlier work; see the current plan in `IMPLEMENTATION.md` (in the planning directory) for this revision.
+> Historical record. This describes earlier work; see the current plan in `IMPLEMENTATION.md` (in the planning directory) for this revision. Counts and proposed filters here are snapshots, not promises about the current build; for the live reference behaviour, see [`docs/DEWMINI.md`](../docs/DEWMINI.md).
 
 # dewmini as a workbench: two rails, tabs, and tools for looking at your own work
 

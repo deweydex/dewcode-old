@@ -9,8 +9,8 @@ entries:
   - term: class
     kind: concept
     definition: >
-      A class is a blueprint that says what an object of that kind has and
-      what it can do, without being an object itself.
+      A class describes the data and operations its instances can have.
+      We can use the same class to create several objects with their own data.
     example: "class BankAccount:"
 
   - term: object
@@ -37,8 +37,8 @@ entries:
   - term: constructor
     kind: concept
     definition: >
-      The constructor is the method Python runs automatically when a new
-      object is built. Its job is to set up that object's fields.
+      Calling a class constructs an object. Python then calls its __init__
+      method to initialise it, for example by storing an owner and balance.
     example: "def __init__(self, owner, balance):"
 
   - term: self
@@ -51,8 +51,9 @@ entries:
   - term: encapsulation
     kind: concept
     definition: >
-      Encapsulation is keeping an object's own data behind its methods, so
-      every change to it passes through code that can enforce a rule.
+      Encapsulation groups data with the operations that use it. Methods
+      provide a place to check changes, but a public Python attribute can
+      still be assigned directly without calling those methods.
 
   - term: abstraction
     kind: concept

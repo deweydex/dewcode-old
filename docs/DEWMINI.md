@@ -1,8 +1,8 @@
 # dewmini
 
 dewmini is a small notebook for writing and running Python in your
-browser. It uses the same Python as dewlab's tutorials, so there is
-nothing to install. No tutorial is attached to it. Open it at
+browser. On the hosted site, there is nothing to install. No tutorial
+is attached to it. Open it at
 `compose/dewmini.html` and you get a blank page, ready for you to add a
 cell.
 
@@ -254,26 +254,23 @@ On a phone, panels slide up from the bottom instead.
 
 **Reference** holds every term, function and operator that any dewlab
 tutorial introduces, in one searchable list. Each entry names the
-tutorial that introduced it. This reference shows everything. A tutorial page's own reference shows
-only what you have been taught so far. In a workspace with no tutorial
-attached, there is no "so far" to go by.
+tutorials that introduce it. Tutorial pages offer this same collection,
+with an optional filter for terms along the current lesson's route.
+We can explore the full glossary whenever another explanation would help.
 
 Search it, or narrow it with the buttons above the list:
 
 - **Maths** and **Computing**, from the modules a term's tutorial
   belongs to. A tutorial that covers both is filed under both.
-- **Beginner**, **Intermediate** and **Advanced**, from how many layers
-  of groundwork sit under what that tutorial teaches. Nothing here is
-  labelled by hand. The level is read off the topic map, so it stays
-  true to the map rather than to whoever last updated a label.
 - **Topics** folds open for the broader groupings (trigonometry,
   matrices, simulation, and so on), and **kind** for concepts,
-  functions, operators, formulas and keywords.
+  functions, operators, formulas and keywords. These are content labels;
+  they do not pretend to measure how difficult a term will feel.
 
-Each button says how many terms it would leave, so a button that would
-empty the list tells you before you press it. Picking two in the same
-row means *either* of them. A term from a tutorial that claims no
-outcomes is filed under **Unfiled**, and is never hidden.
+Each button shows the number of entries matching that label and the other
+filter rows. Labels with no matches are omitted. Picking two in the same
+row means *either* of them. **Unfiled** in the subject row finds entries
+without a subject. Clear your selections to see the whole collection again.
 
 **Data** holds real datasets you can load. Each one says where it came
 from and what licence it carries. Pick one and it writes a working cell
@@ -469,19 +466,20 @@ that point would lose your work.
 ## The downloadable dewmini
 
 The link under dewmini's own title, "downloadable copy of dewmini
-itself", gets you the whole tool as a zip. Unzip it and it works the
-same as it does online. The copy you download already includes Python,
-so it needs no internet connection at all.
+itself", gets you the tool as a zip. Whether it can start offline depends
+on how that copy was built: a bundle with a local Pyodide runtime can
+start without downloading Python; other bundles fetch it on first use.
+Cells that fetch web data still need a connection.
 
 That suits a classroom with no reliable connection. It also suits
-keeping a copy that will work the same next year, whatever the hosted
-site looks like by then.
+keeping a copy of the workspace. Before relying on it offline, try the
+cells and packages you need with the network disconnected.
 
 It needs one step the online version does not. After unzipping, open a
 terminal in the folder and run `python3 serve.py`, rather than
 double-clicking `index.html`. A modern browser will not let a page
 opened straight off disk load its own JavaScript the way dewmini needs
 to. *serve.py* starts a small local server and opens the right page for
-you, and it needs nothing installed beyond the Python already running
-it. Leave that terminal window open
+you. **This launcher requires Python installed on your computer.** Using
+the hosted workspace needs only a browser. Leave that terminal window open
 while you use dewmini; closing it stops the server.

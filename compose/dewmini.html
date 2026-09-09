@@ -246,22 +246,17 @@
     <button type="button" class="dm-panel-close" id="dm-library-close" aria-label="Close library">&times;</button>
   </div>
 
-  <!-- Reference: every term every tutorial introduces, not just the ones a
-       reader has reached. Tutorial pages deliberately show only what has
-       been taught so far (planning/REFERENCE_PANEL.md §1); dewmini drops
-       that rule on purpose, because a reader in an open workspace has no
-       position in a series to be protected from — see
-       planning/DEWMINI_WORKBENCH.md §4. Filled by renderReference(). -->
+  <!-- The workspace reads the same glossary catalogue as the lesson pages.
+       Subject, topic, and kind help readers choose what to explore. -->
   <section class="dm-panel-section" id="dm-reference-section">
     <h3>Reference</h3>
     <input type="search" class="dm-reference-search" id="dm-reference-search"
            placeholder="Search every term…" aria-label="Search the reference"
            autocomplete="off">
 
-    <!-- Two always-visible rows, because they are short and answer the two
-         questions a reader asks first: what subject, and how far in. -->
+    <!-- The subject row stays visible because it answers the first question
+         a reader asks: which kind of work is this? -->
     <div class="dm-filter-row" id="dm-reference-subjects" role="group" aria-label="Filter by subject"></div>
-    <div class="dm-filter-row" id="dm-reference-levels" role="group" aria-label="Filter by level"></div>
 
     <!-- Topics: eleven chips is too many to leave open above a list, and a
          floating menu would cover the very thing you are filtering. A

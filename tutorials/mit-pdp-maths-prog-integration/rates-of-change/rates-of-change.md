@@ -30,7 +30,8 @@ For a closer look at how values can approach a limit, you can revisit [Approachi
 
 ## The Slope of Something That Is Not Straight
 
-Take a curve and ask how steep it is.
+Let's look at $y=x^2$. At which marked points would we be travelling uphill
+as we move from left to right? Where would the climb feel steepest?
 
 ```python exec
 id: the-slope-of-something-that-is-not-straight-1
@@ -70,7 +71,10 @@ for gap in [1, 0.5, 0.1, 0.01, 0.001, 0.0001]:
     print(f"   gap {gap:<8} : {slope_between(curve, 3, gap)}")
 ```
 
-Heading for 6, and never arriving, because the gap can never be zero.
+What number do the slopes seem to approach? For this curve at $x=3$,
+the expression simplifies to $6+\text{gap}$. Smaller positive gaps bring
+us closer to 6. We cannot substitute zero into the original fraction,
+because that would divide by zero.
 
 **The limit of that as the gap shrinks to nothing is the slope of the curve at that point.** It is called the **derivative**.
 
@@ -96,7 +100,8 @@ ax.set_ylim(0, 20)
 ax.set_title("Chords closing in on the tangent")
 ```
 
-Each dotted line joins two points on the curve. As the second point slides towards the first, the line pivots — and the thing it pivots towards is the red line, which touches the curve at exactly one place.
+What happens to the lines as the gap shrinks? Here they approach the red
+line through $(3,9)$, whose slope is 6.
 
 That red line is the **tangent**, and its slope is the derivative.
 
@@ -106,14 +111,16 @@ Here is the part worth being careful about, because these look like three topics
 
 **A limit.** The value that `(f(x + gap) − f(x)) / gap` heads towards as the gap shrinks. That is the definition.
 
-**The slope of a tangent.** The steepness of the straight line that touches the curve at that point and does not cross it.
+**The slope of a tangent.** The slope of the straight line through our point
+that matches the curve's local rate of change. A tangent can cross its curve:
+try sketching $y=x^3$ and its horizontal tangent at zero.
 
 **A rate of change.** How fast the output is changing per unit of input, right there.
 
 ```python exec
 id: three-descriptions-of-one-number-1
 def derivative_at(f, x, gap=1e-6):
-    """The derivative, computed numerically. Good enough to see with."""
+    """Estimate the slope using points equally far to either side of x."""
     return (f(x + gap) - f(x - gap)) / (2 * gap)
 
 
@@ -121,7 +128,9 @@ for x in [-2, -0.5, 0, 1, 3]:
     print(f"slope of x^2 at x = {x:>4} is {derivative_at(curve, x):>8.4f}")
 ```
 
-Look at that column of answers against the x values beside them. Every one is exactly double the x.
+Compare each estimate with its x value. What rule would produce these
+answers? Try another x value to check your prediction. The estimates
+suggest twice x; the limit calculation gives that rule exactly.
 
 **The derivative of `x²` is `2x`.** Not a number — a function, one that tells you the slope wherever you ask.
 
@@ -164,7 +173,10 @@ top.set_title("A curve, and how steep it is")
 
 Read them together. Where the top curve goes downhill, the bottom one is negative. Where the top curve is flat — at the very bottom — the bottom one crosses zero. Where the top curve climbs steeply, the bottom one is large.
 
-**The derivative being zero is where the original is flat**, which is where its turning points are. That is the most useful single fact in this tutorial, and it connects straight back to *Parabolas*: the vertex is where the slope is nothing.
+**A zero derivative means a horizontal tangent.** It gives us a place to
+look for a turning point, but we still need to check whether the curve
+changes direction. For example, $x^3$ has slope zero at zero and keeps
+increasing. Let's compare that with a parabola, whose vertex is a turning point.
 
 ```python exec
 id: the-derivative-as-a-function-2
@@ -177,7 +189,9 @@ for x in [-5, -4, -3, -2, -1]:
     print(f"slope at x = {x:>3}: {derivative_at(quadratic, x):>7.4f}")
 ```
 
-Zero at −3, exactly where completing the square put the vertex. **Two completely different methods, same answer** — which is the sort of agreement that tells you both are right.
+The slope changes from negative to positive at −3: the curve goes from
+falling to rising. How does that compare with the vertex we found by
+completing the square? Agreement gives us a useful check on our working.
 
 ### Your turn
 

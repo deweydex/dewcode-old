@@ -3,8 +3,9 @@
  *
  * Runs on the same tutorial_tools.py + run_cell() pipeline as every dewlab
  * tutorial page (fetched from ../assets/tutorial_tools.py at boot, never
- * duplicated here), so show()/show_table()/check()/widgets/matplotlib all
- * behave exactly as they do in a tutorial. What is new here is the page
+ * duplicated here). Tables, checks, and plots use the shared helpers;
+ * interactive widgets need the main-thread runtime and cannot run in the
+ * workspace's usual worker mode. What is new here is the page
  * around it: cell CRUD, drag reorder, downloads, and the Settings/Help/Notes
  * panels.
  */
@@ -3610,20 +3611,14 @@ function referenceTopics() {
 }
 
 const REFERENCE_SUBJECTS = [["maths", "Maths"], ["computing", "Computing"]];
-const REFERENCE_LEVELS = [
-  ["beginner", "Beginner"],
-  ["intermediate", "Intermediate"],
-  ["advanced", "Advanced"],
-];
 
 let referenceEntries = null;
 
 /* Every filter row is the same shape: a set of chosen values, empty meaning
- * "no filter on this facet". Four independent sets rather than four
- * variables so the render and the reset can loop over them. */
+ * "no filter on this facet". Three independent sets keep the render and the
+ * reset small while leaving the content labels easy to extend. */
 const referenceFilters = {
   subjects: new Set(),
-  level: new Set(),
   groups: new Set(),
   kind: new Set(),
 };
@@ -3637,7 +3632,9 @@ async function loadReference() {
   try {
     const response = await fetch("../assets/reference-index.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    referenceEntries = await response.json();
+    const catalogue = await response.json();
+    referenceEntries = catalogue.entries;
+    if (!Array.isArray(referenceEntries)) throw new Error("The reference catalogue has no entry list.");
   } catch (err) {
     if (statusEl) statusEl.textContent = `The reference isn't available here (${err.message}).`;
     return;
@@ -3660,7 +3657,6 @@ function referenceEntryMatches(entry) {
     return values.some((v) => chosen.has(v));
   };
   return rowPasses(referenceFilters.subjects, entry.subjects)
-    && rowPasses(referenceFilters.level, entry.level)
     && rowPasses(referenceFilters.groups, entry.groups)
     && rowPasses(referenceFilters.kind, entry.kind);
 }
@@ -3683,7 +3679,7 @@ function referenceChip(row, value, label, count) {
   return btn;
 }
 
-/* Draws all four filter rows, each chip carrying how many terms it would
+/* Draws all three filter rows, each chip carrying how many terms it would
  * leave — counted against the *other* rows' current choices, so the numbers
  * describe what would actually happen rather than a total that stops being
  * true the moment anything else is on. */
@@ -3711,8 +3707,6 @@ function renderReferenceFilters() {
 
   fill("dm-reference-subjects", "subjects",
        [...REFERENCE_SUBJECTS, ["unfiled", "Unfiled"]]);
-  fill("dm-reference-levels", "level",
-       [...REFERENCE_LEVELS, ["unfiled", "Unfiled"]]);
   fill("dm-reference-topics", "groups", referenceTopics());
   fill("dm-reference-kinds", "kind", REFERENCE_KINDS);
 
@@ -3725,7 +3719,7 @@ function renderReferenceFilters() {
   if (wrap) wrap.classList.toggle("dm-filter-more-active", chosen > 0);
 }
 
-/* Draws the reference, filtered by the search box and all four chip rows.
+/* Draws the reference, filtered by the search box and all three chip rows.
  * Built with createElement rather than an HTML string throughout, for the
  * same reason tutorial-runtime.js's own renderReference() is: a term can
  * legitimately contain `<` (dewlab teaches operators), and textContent
@@ -3771,10 +3765,12 @@ function renderReference() {
         example.textContent = entry.example;
         definition.appendChild(example);
       }
-      if (entry.origin) {
+      if (entry.origins?.length) {
         const origin = document.createElement("p");
         origin.className = "dm-term-origin";
-        origin.textContent = `Introduced in ${entry.origin}`;
+        // The workspace download does not include lesson pages. Keep their
+        // names readable here without sending a reader to missing files.
+        origin.textContent = `Introduced in ${entry.origins.map((source) => source.title).join("; ")}`;
         definition.appendChild(origin);
       }
       list.append(term, definition);

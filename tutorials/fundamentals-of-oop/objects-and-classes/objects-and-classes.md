@@ -85,10 +85,10 @@ print(alice.owner, alice.balance)
 print(bob.owner, bob.balance)
 ```
 
-Run that cell and read it against the loose-variable version above. Every
-account now carries its own balance and its own owner inside itself. So
-`alice.deposit(50.0)` can only ever change Alice's balance — there is no
-name to get wrong.
+Before running the cell, what balance do we expect for each account?
+Then change only Alice's deposit and run it again. What do you notice
+about Bob's balance? Each object keeps its own owner and balance, and
+this `deposit` method updates the object we call it on.
 
 Now we can name what just happened. `BankAccount` is a *class*:
 a blueprint that says what a bank account has (an owner, a balance) and
@@ -97,14 +97,12 @@ separate things built from that one blueprint, each with its own values for
 the fields the blueprint describes. `owner` and `balance` are the object's
 *fields*: the data it carries around with it. `deposit()` is a *method*: a
 function that belongs to the class and acts on one particular object's own
-fields. `__init__()` is the *constructor*, the method Python runs
-automatically when a new object is built. Its job is to set up that
-object's fields from whatever was passed in.
+fields. Python calls `__init__()` to initialise a newly created object.
+Its job here is to set up the owner and balance from the values we supplied.
 
-Every field and method needs `self` as a reminder of *which* object it
-belongs to. `self.balance` inside `deposit()` means "the balance of
-whichever account this method was called on." That is exactly why
-`alice.deposit(50.0)` cannot touch Bob's balance. Notice too that a field
+The first parameter of these instance methods is `self`: Python passes
+in the object we called the method on. `self.balance` inside `deposit()`
+means "the balance of this account." Notice too that a field
 does not have to hold a number: `owner` is a string, `balance` is a float.
 A class's fields can be any mix of data types a program needs, the same
 way a function's parameters can.
@@ -133,13 +131,10 @@ my_account = BankAccount("You", 0.0)
 
 ## Keeping Details to Itself
 
-The loose-variable version and the class version store exactly the same
-numbers. What changed is who is responsible for them. With the class,
-nothing outside `BankAccount` ever touches `self.balance` directly. Every
-change goes through a method, so every deposit and withdrawal passes
-through one place a rule could be enforced. A class that refuses to let a
-balance go negative only has to check that in one method, not in every
-piece of code that happens to change a balance.
+Suppose we wanted to refuse a withdrawal larger than the balance. Where
+could we put that rule so every call to `withdraw` uses it? Let's put it
+inside the method, beside the code that changes the balance. Predict what
+will happen to each withdrawal below before running the cell.
 
 ```python exec
 id: keeping-details-to-itself-1
@@ -163,12 +158,15 @@ account.withdraw(40.0)    # goes through
 print(account.balance)
 ```
 
-Run that and watch the first withdrawal get refused. There is no way to
-skip that check by accident, because there is no other route to
-`self.balance`. A caller can only ask the account to deposit or withdraw —
-never reach in and change the number directly. This is *encapsulation*:
-keeping an object's own data behind its own methods, so the rules about how
-that data may change live in one place, next to the data itself.
+The first withdrawal is refused; the second leaves 60. But does the class
+stop every possible change? Try adding `account.balance = -10` before
+the final print. What do you notice? Python allows that assignment: our
+attribute is public, and the withdrawal check only runs when we call
+`withdraw`. Remove the extra line when you have compared the results.
+
+*Encapsulation* means organising data and the operations on it together.
+Methods give us a common place for rules, but this example relies on callers
+using them. It also needs rules for negative amounts, which we can explore next.
 
 *Abstraction* is the other half of the same idea, seen from outside the
 class. `account.withdraw(150.0)` tells you what happens without telling
@@ -297,10 +295,9 @@ In this tutorial:
   its own values for the fields the blueprint describes.
 - A *field* is data an object carries; a *method* is a function that acts
   on one object's own fields, using `self` to know which object.
-- The *constructor* (`__init__`) sets up a new object's fields when it is
-  built.
-- *Encapsulation* keeps an object's data behind its own methods, so the
-  rules about changing it live in one place.
+- Calling the class constructs an object; `__init__` sets up its fields.
+- *Encapsulation* groups data with methods that operate on it. Our public
+  `balance` attribute can still be changed directly, bypassing those methods.
 - *Abstraction* is what a caller sees from outside: what a method does,
   not how.
 - *Inheritance* lets one class (the child) build on another (the parent),

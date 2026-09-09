@@ -61,9 +61,9 @@ x = multiply(inverse(A), b)
 print(x)
 ```
 
-`x = 2, y = 1` — solve the same system by substitution, the way you learned
-long before this series, and you should land on exactly the same pair of
-numbers.
+The cell gives `x = 2, y = 1`. Do those values satisfy both equations?
+Let's substitute them into each left-hand side and compare with the
+right-hand side. This gives us a check without relying on the matrix code.
 
 ### Your turn
 
@@ -95,7 +95,8 @@ for row in M:
     print(row)
 ```
 
-Three legal moves on a matrix like this leave its solution unchanged:
+What could we change about these rows while keeping the same solutions?
+Think of each row as an equation. Three operations preserve its solutions:
 swapping two rows, scaling a row by a non-zero number, and replacing a row
 with itself plus a multiple of another row. The goal is to use them to get
 zeros into the bottom-left corner, one column at a time.
@@ -139,11 +140,14 @@ The last row now says one thing about one unknown: $-7z = -21$.
 How would you work back up the staircase? Solve the last row for $z$,
 substitute that into row 2 — which now only has $y$ and $z$ in it — to get
 $y$, then substitute both into row 1 to get $x$.
+Store your results in Python variables named `z`, `y`, and `x` before
+running the following check cell.
 
 ```python exec
 id: reading-off-the-answer-1
 hint: Row 2 is -3y - z = -9. Once you know z, that's one equation in one unknown.
-# z, then y, then x
+# Start with the last row: what value of z makes -7*z equal -21?
+# Store z, then use it to calculate y, and finally x.
 ```
 
 ```python exec
@@ -167,26 +171,22 @@ right-hand side it is supposed to: 6, 3, and 2.
 id: checking-your-work-1
 ```
 
-This is the same technique that would handle four unknowns, or forty — the
-row operations do not care how many columns are in front of the one being
-cleared. That scalability is the whole reason this is the method computers
-actually use, in preference to computing an inverse: an inverse for a large
-matrix is expensive to compute and can amplify rounding error, and
-elimination sidesteps both problems by never forming one at all.
+How might we repeat these steps with four unknowns? The same row operations
+apply, although choosing a suitable pivot needs care. Numerical solvers use
+methods based on elimination, often swapping rows to reduce rounding problems.
+Solving directly avoids calculating a whole inverse when we only need one
+solution. It does not remove rounding error or guarantee a solution for every system.
 
 ## Reflection
 
-Two routes to the same answer for two unknowns — inverse and elimination —
-and only one route once a third unknown showed up, because the other route
-had already run out of road. That is usually how it goes with a special-case
-tool: useful exactly where it applies, and a general method waiting behind it
-for everywhere else.
+We used an inverse for two unknowns and elimination for three. An inverse
+can also exist for a larger matrix; our small 2×2 formula simply does not
+calculate it. What made elimination useful here?
 
-Which part of the elimination felt more like bookkeeping than mathematics —
-tracking which row to subtract from which? That feeling is worth noticing:
-it is exactly the part a computer does without getting tired or making an
-arithmetic slip, which is why this, and not the 2×2 formula, is the version
-that scales.
+Which steps would you want Python to repeat for us, and which results would
+you still check yourself? Try changing one right-hand side and predicting
+which parts of the working will need to change. Substitution gives us a way
+to check the new result independently.
 
 ## Choosing what comes next
 

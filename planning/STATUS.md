@@ -3,8 +3,9 @@
 # Status
 
 What's actually built, what's still open, and the trickier design
-decisions behind the parts that are done. This is a factual record, kept
-current as things change — not a pitch.
+decisions behind the parts that were done. This is a snapshot of that
+revision, not a live inventory; current behaviour belongs in the user
+documentation and source — not a pitch.
 
 ---
 

@@ -66,7 +66,7 @@ order:
   - temperature
 ```
 
-Then run the [local build](../README.md#try-it-locally). A new module appears on
+Then run the [local build](../README.md#build-the-site-locally). A new module appears on
 the homepage automatically. Add its slug to `tutorials/modules.yaml` if it needs
 a particular position. Add a short description to `tutorials/catalogue.yaml`
 to explain what we can investigate in its series. A module's optional

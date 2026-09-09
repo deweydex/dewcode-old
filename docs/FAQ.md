@@ -2,9 +2,12 @@
 
 ## Do I need to install Python?
 
-No. Python runs in the browser. The first run needs an internet connection to
+For the hosted lessons and workspace, no. Python runs in the browser. The first run needs an internet connection to
 load the runtime and packages. Later availability depends on what the browser
 has cached; a downloaded page is not a guarantee that every package is offline.
+
+The downloadable workspace's `serve.py` launcher does require a local Python
+installation. Building the site from source also requires Python.
 
 ## Must I finish one lesson before opening another?
 

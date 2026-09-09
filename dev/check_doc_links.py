@@ -12,9 +12,6 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 CURRENT = [
     'README.md', 'CONTRIBUTING.md', 'ARCHITECTURE.md',
-    'docs/FOR_STUDENTS.md', 'docs/FAQ.md', 'docs/WRITING_TUTORIALS.md',
-    'docs/PUBLISHING.md', 'docs/REPORTING_A_PROBLEM.md',
-    'docs/dev-scripts-explained.md',
     'planning/README.md', 'planning/IMPLEMENTATION.md',
 ]
 LINK = re.compile(r'!?\[[^\]]*\]\((<[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)')
@@ -46,7 +43,11 @@ def problems_in(path: Path) -> list[str]:
 
 def main() -> int:
     problems = []
-    for name in CURRENT:
+    # Every guide in docs/ is current documentation. Discover them so adding
+    # a new guide does not also require remembering to extend this script.
+    documents = CURRENT + sorted(p.relative_to(ROOT).as_posix()
+                                 for p in (ROOT / 'docs').rglob('*.md'))
+    for name in documents:
         path = ROOT / name
         if not path.is_file():
             problems.append(f'Missing current document: {name}')
