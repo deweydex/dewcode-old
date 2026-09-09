@@ -8,7 +8,9 @@ a route to see the other lessons, or search for an idea you already have in mind
 ## Let's try a cell
 
 A cell is an editable box of code with a **Run** button. Running it shows the
-result underneath. The first run may take a little while as Python loads.
+result underneath. You do not need Python installed: the page loads a Python
+runtime into your browser. The first run may take a little while, and normally
+needs an internet connection to download that runtime and its packages.
 Once we have a result, let's change one value and run it again. What changed?
 What stayed the same?
 
