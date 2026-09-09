@@ -22,9 +22,17 @@ not yet establish a public deployment or a licence for reuse.
 - [The current implementation plan](planning/IMPLEMENTATION.md): this revision and the remaining release work.
 - [Planning records](planning/README.md): where earlier decisions and curriculum data belong.
 
-## Try it locally
+## Try the published lessons
 
-Use Python 3.12 or later. From the repository root:
+Learners do not need Python installed. The published pages download Pyodide
+and run Python in the browser. The first run needs an internet connection
+unless the site or downloaded workspace includes a local copy of Pyodide.
+
+## Build the site locally
+
+Python 3.12 or later is needed for the authoring tools that turn Markdown into
+the static site. It is a maintainer requirement, not a requirement for someone
+reading or running a published tutorial. From the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -34,9 +42,9 @@ python build.py --clean --no-standalone
 python -m http.server --directory site 8000
 ```
 
-Open <http://localhost:8000>. The first Python run downloads its browser runtime
-and packages, so it needs an internet connection. A quick content build skips
-downloadable copies; `python build.py --clean` includes them.
+Open <http://localhost:8000>. The first Python cell downloads its browser
+runtime and packages, so it needs an internet connection. A quick content
+build skips downloadable copies; `python build.py --clean` includes them.
 
 The build writes to `site/`. Edit the Markdown in `tutorials/`, or the templates
 and scripts in `assets/`, then rebuild. Generated pages are not source files.
